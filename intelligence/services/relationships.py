@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import math
 
+from django.core.cache import cache
+
 from information import analytics
 
 from ..models import Indicator, Observation
@@ -77,6 +79,10 @@ def goal_matrix():
 
 def correlation_matrix(goal_numbers=None):
     numbers = list(goal_numbers or range(1, 18))
+    cache_key = f"intel:corr-matrix:{','.join(str(number) for number in numbers)}"
+    cached = cache.get(cache_key)
+    if cached is not None:
+        return cached
     frame = _report_frame()
     matrix = []
     for x_number in numbers:
@@ -91,6 +97,7 @@ def correlation_matrix(goal_numbers=None):
                 "n": result["n"] if result else 0,
             })
         matrix.append(row)
+    cache.set(cache_key, matrix, 300)
     return matrix
 
 
@@ -176,16 +183,38 @@ def _latest_values(indicator, year=None):
 
 
 def indicator_candidates():
-    """Indicators with enough country coverage for a scatter plot."""
+    """Indicators with enough country coverage for a scatter plot.
+
+    The country count is aggregated in a separate values query.  Combining
+    ``COUNT(DISTINCT ...)`` with ``select_related`` makes SQLite group by every
+    joined column and is dramatically slower, so the indicator rows are
+    fetched afterwards without an annotation.
+    """
     from django.db.models import Count
 
-    indicators = (
-        Indicator.objects.annotate(country_count=Count("observations__country", distinct=True))
+    cached = cache.get("intel:indicator-candidates")
+    if cached is not None:
+        return cached
+    coverage = (
+        Observation.objects.values("indicator_id")
+        .annotate(country_count=Count("country_id", distinct=True))
         .filter(country_count__gte=20)
-        .select_related("goal", "source")
-        .order_by("sort_order", "code")
     )
-    return [{"indicator": indicator, "countries": indicator.country_count} for indicator in indicators]
+    counts = {row["indicator_id"]: row["country_count"] for row in coverage}
+    if not counts:
+        result = []
+    else:
+        indicators = (
+            Indicator.objects.filter(pk__in=counts)
+            .select_related("goal", "source")
+            .order_by("sort_order", "code")
+        )
+        result = [
+            {"indicator": indicator, "countries": counts[indicator.pk]}
+            for indicator in indicators
+        ]
+    cache.set("intel:indicator-candidates", result, 300)
+    return result
 
 
 def country_goal_heatmap(limit=166):
