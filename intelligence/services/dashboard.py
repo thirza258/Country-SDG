@@ -363,9 +363,17 @@ def layer_options():
         {"value": f"goal-{goal.number}", "label": f"Goal {goal.number}: {goal.title}"}
         for goal in catalog.all_goals()
     ]
-    indicators = list(
-        Indicator.objects.annotate(obs_count=Count("observations"))
+    cached = cache.get("intel:dashboard:layers")
+    if cached is not None:
+        return cached
+    indicator_ids = list(
+        Observation.objects.values("indicator_id")
+        .annotate(obs_count=Count("id"))
         .filter(obs_count__gt=0)
+        .values_list("indicator_id", flat=True)
+    )
+    indicators = (
+        Indicator.objects.filter(pk__in=indicator_ids)
         .select_related("goal", "source")
         .order_by("sort_order", "code")
     )
@@ -374,7 +382,7 @@ def layer_options():
          "label": f"{indicator.code} — {indicator.name}"}
         for indicator in indicators
     ]
-    return {
+    result = {
         "base": [
             {"value": "index", "label": "SDG Index, 2023 report"},
             {"value": "trend", "label": "SDG Index change since 2015"},
@@ -386,6 +394,8 @@ def layer_options():
         "goals": goal_options,
         "indicators": indicator_options,
     }
+    cache.set("intel:dashboard:layers", result, 300)
+    return result
 
 
 def dashboard(layer="index"):
@@ -415,9 +425,11 @@ def dashboard(layer="index"):
         rows = [country for country in catalog.all_countries() if country.income_group == label]
         scores = []
         for country in rows:
-            profile = analytics.country_profile(country.name)
-            if profile and profile["snapshot"]["score"] is not None:
-                scores.append(profile["snapshot"]["score"])
+            if country.name not in dataset.ranked.index:
+                continue
+            value = dataset.ranked.loc[country.name]["overall_score"]
+            if value is not None and not (isinstance(value, float) and value != value):
+                scores.append(float(value))
         income_rows.append({
             "name": label,
             "aggregate": name,

@@ -245,17 +245,24 @@ def target_index():
 
 def goal_coverage_matrix():
     """How many indicators under each goal have any observation."""
+    with_data_ids = set(
+        Observation.objects.values_list("indicator_id", flat=True).distinct()
+    )
+    by_goal = {}
+    for indicator in Indicator.objects.values("id", "goal_id"):
+        if indicator["goal_id"] is None:
+            continue
+        entry = by_goal.setdefault(indicator["goal_id"], {"total": 0, "with_data": 0})
+        entry["total"] += 1
+        if indicator["id"] in with_data_ids:
+            entry["with_data"] += 1
     rows = []
     for goal in catalog.all_goals():
-        indicators = list(Indicator.objects.filter(goal=goal))
-        with_data = 0
-        for indicator in indicators:
-            if Observation.objects.filter(indicator=indicator).exists():
-                with_data += 1
+        entry = by_goal.get(goal.pk, {"total": 0, "with_data": 0})
         rows.append({
             "goal": goal,
-            "indicators": len(indicators),
-            "with_data": with_data,
-            "pct": round(with_data / len(indicators) * 100, 1) if indicators else 0,
+            "indicators": entry["total"],
+            "with_data": entry["with_data"],
+            "pct": round(entry["with_data"] / entry["total"] * 100, 1) if entry["total"] else 0,
         })
     return rows

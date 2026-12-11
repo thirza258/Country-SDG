@@ -26,23 +26,30 @@ def tracker_indicators():
     still shows their latest value, trend and projection, but marks the target
     as undefined rather than inventing a threshold.
     """
-    return list(
-        Indicator.objects.filter(framework__in=TRACKER_FRAMEWORKS)
-        .exclude(edition__icontains="2023")
-        .annotate(observation_count=Count("observations"))
+    indicator_ids = list(
+        Observation.objects.values("indicator_id")
+        .annotate(observation_count=Count("id"))
         .filter(observation_count__gt=0)
+        .values_list("indicator_id", flat=True)
+    )
+    return list(
+        Indicator.objects.filter(
+            pk__in=indicator_ids,
+            framework__in=TRACKER_FRAMEWORKS,
+        )
+        .exclude(edition__icontains="2023")
         .select_related("goal", "source")
         .order_by("sort_order", "code")
     )
 
 
 def _series_by_country(indicator):
-    queryset = Observation.objects.filter(indicator=indicator).select_related("country")
+    queryset = Observation.objects.filter(indicator=indicator)
     if indicator.source_id:
         queryset = queryset.filter(source_id=indicator.source_id)
     grouped = defaultdict(list)
-    for row in queryset.order_by("country_id", "year"):
-        grouped[row.country_id].append({"year": row.year, "value": row.value})
+    for row in queryset.order_by("country_id", "year").values("country_id", "year", "value"):
+        grouped[row["country_id"]].append({"year": row["year"], "value": row["value"]})
     return grouped
 
 

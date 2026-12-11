@@ -6,6 +6,7 @@ from pathlib import Path
 from django.conf import settings
 from django.db.models import Count, Max, Min, Q
 from django.http import FileResponse, Http404
+from django.utils import timezone
 from django.contrib.sitemaps.views import sitemap as django_sitemap
 from django.shortcuts import render
 from django.views.decorators.cache import never_cache
@@ -15,7 +16,6 @@ from ..sitemaps import IntelligenceSitemap
 
 from information import analytics
 
-from ..ingestion import freshness_report
 from ..models import DataIngestionRun, DataSource, Indicator, Observation
 from ..services import catalog, dashboard, goals, observations, progress
 from .common import integer, render as page
@@ -78,7 +78,19 @@ def sources_page(request):
 def data_quality(request):
     coverage = observations.coverage_summary()
     statuses = observations.status_counts()
-    sources = freshness_report()
+    source_counts = {row["source__key"]: row for row in observations.source_counts()}
+    now = timezone.now()
+    source_rows = []
+    for source in catalog.all_sources():
+        stats = source_counts.get(source.key, {})
+        age_days = (now - source.last_success_at).days if source.last_success_at else None
+        source_rows.append({
+            "source": source,
+            "age_days": age_days,
+            "observation_count": stats.get("count", 0),
+            "country_count": stats.get("countries", 0),
+            "indicator_count": stats.get("indicators", 0),
+        })
     recent_runs = DataIngestionRun.objects.select_related("source")[:12]
     counts = catalog.counts()
     cutoff = (counts["latest_year"] or 0) - 5
@@ -95,17 +107,23 @@ def data_quality(request):
                 "available": bool(available),
             })
         matrix.append({"country": name, "cells": cells})
-    missing_recent = (Indicator.objects.annotate(
-        latest=Max("observations__year"), observation_total=Count("observations")
-    ).filter(Q(observation_total=0) | Q(latest__lt=cutoff))
-     .select_related("goal", "source")
-     .order_by("goal__number", "sort_order")[:80])
+    missing_ids = list(
+        Indicator.objects.values("id")
+        .annotate(latest=Max("observations__year"), observation_total=Count("observations"))
+        .filter(Q(observation_total=0) | Q(latest__lt=cutoff))
+        .values_list("id", flat=True)
+    )
+    missing_recent = (
+        Indicator.objects.filter(pk__in=missing_ids)
+        .select_related("goal", "source")
+        .order_by("goal__number", "sort_order")[:80]
+    )
     return page(request, "intelligence/data_quality.html", {
         "active": "quality",
         "counts": counts,
         "coverage": coverage,
         "statuses": statuses,
-        "source_rows": sources["sources"],
+        "source_rows": source_rows,
         "recent_runs": recent_runs,
         "missing_recent": missing_recent,
         "cutoff": cutoff,

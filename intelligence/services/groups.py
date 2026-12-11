@@ -83,14 +83,19 @@ def _country_rows(countries):
     dataset = analytics.get_dataset()
     rows = []
     for country in countries:
-        profile = analytics.country_profile(country.name)
-        if not profile:
-            rows.append({"country": country, "score": None, "rank": None})
+        if country.name not in dataset.ranked.index:
+            rows.append({"country": country, "score": None, "rank": None,
+                         "profile_url": f"/country/{country.name}/"})
             continue
+        row = dataset.ranked.loc[country.name]
+        score = row["overall_score"]
+        score = None if score is None or (isinstance(score, float) and score != score) else round(float(score), 1)
+        rank = row["rank_overall"]
+        rank = None if rank is None or (isinstance(rank, float) and rank != rank) else int(rank)
         rows.append({
             "country": country,
-            "score": profile["snapshot"]["score"],
-            "rank": profile["snapshot"]["rank"],
+            "score": score,
+            "rank": rank,
             "profile_url": f"/country/{country.name}/",
         })
     rows.sort(key=lambda row: (row["score"] is None, -(row["score"] or 0)))
