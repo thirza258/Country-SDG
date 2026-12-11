@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% load static learning_i18n %}
+
+{% block title %}{% t "Final assessment" %} &mdash; {{ course.localized_title }}{% endblock %}
+{% block description %}{% t "Final assessment" %} for {{ course.localized_title }}.{% endblock %}
+
+{% block content %}
+<section class="learning-hero">
+  <div class="wrap">
+    <p class="eyebrow"><a href="{% url 'learning:course' course.slug %}">{{ course.localized_title }}</a></p>
+    <h1>{% t "Final assessment" %}</h1>
+    <p class="lede">{{ quiz.description|default:quiz.title }}</p>
+    <div class="learning-stats">
+      <span class="badge">{{ quiz.question_count }} {% t "questions" %}</span>
+      <span class="badge">{% t "Pass mark" %}: {{ quiz.passing_score }}%</span>
+      {% if is_staff_preview %}<span class="badge is-draft">{% t "Draft preview" %}</span>{% endif %}
+    </div>
+    {% if learning_language != 'en' %}<p class="muted small">{% t "Quiz questions and explanations are currently in English." %}</p>{% endif %}
+  </div>
+</section>
+
+<div class="wrap">
+  {% include "learning/_merge_banner.html" %}
+  {% if anonymous %}
+  <div class="panel">
+    <p class="muted">{% t "Sign in to save progress and earn a certificate." %}</p>
+    <p class="lesson-actions">
+      <a class="button" href="{% url 'learning:signin' %}?next={{ request.path|urlencode }}">{% t "Sign in" %}</a>
+      <a class="button secondary" href="{% url 'learning:signup' %}?next={{ request.path|urlencode }}">{% t "Create account" %}</a>
+    </p>
+  </div>
+  {% endif %}
+
+  {% if locked %}
+  <section class="panel">
+    <div class="panel-head"><h2>{% t "Final assessment" %}</h2></div>
+    <p>{% t "You need to complete all lessons before taking the final assessment." %}</p>
+    <p><a class="button" href="{% url 'learning:course' course.slug %}">{% t "Back to course" %}</a></p>
+  </section>
+  {% else %}
+  <div class="lesson-layout">
+    <section class="lesson-main">
+      {% if result %}
+      <div class="panel">
+        <div class="panel-head"><h2>{% t "Quiz results" %}</h2></div>
+        {% include "learning/_quiz_result.html" with result=result %}
+      </div>
+      {% else %}
+      <form method="post" action="{% url 'learning:assessment' course.slug %}" class="panel">
+        {% csrf_token %}
+        <div class="panel-head">
+          <h2>{{ quiz.title|default:"Final assessment" }}</h2>
+          <p class="muted">{{ quiz.description }}</p>
+        </div>
+        {% for question in quiz.questions.all %}
+        <fieldset class="question">
+          <legend>{{ forloop.counter }}. {{ question.text }}</legend>
+          <div class="options">
+            {% for option in question.options %}
+            <label class="option">
+              <input type="radio" name="answer_{{ question.id }}" value="{{ forloop.counter0 }}" required />
+              <span>{{ option }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        {% endfor %}
+        <p style="margin-top:1.2rem"><button type="submit">{% t "Submit answers" %}</button></p>
+      </form>
+      {% endif %}
+    </section>
+
+    <aside class="lesson-sidebar">
+      {% if certificate %}
+      <div class="panel certificate-card">
+        <h2>{% t "Certificate" %}</h2>
+        <p class="small">{% t "Issued to" %}: <strong>{{ certificate.learner_name }}</strong></p>
+        <p class="small">{% t "Issued on" %} {{ certificate.issued_at|date:"j F Y" }}</p>
+        <p class="certificate-code">{{ certificate.uuid }}</p>
+        <p class="lesson-actions" style="justify-content:center">
+          <a class="button" href="{% url 'learning:certificate_download' certificate.uuid %}">{% t "Download certificate" %}</a>
+        </p>
+      </div>
+      {% elif result and result.passed and anonymous %}
+      <div class="panel">
+        <div class="panel-head"><h2>{% t "Certificate" %}</h2></div>
+        <p class="muted small">{% t "Sign in to save progress and earn a certificate." %}</p>
+      </div>
+      {% endif %}
+      <div class="panel">
+        <p><a href="{% url 'learning:course' course.slug %}">&larr; {% t "Back to course" %}</a></p>
+      </div>
+    </aside>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'learning/learning.js' %}"></script>
+{% endblock %}

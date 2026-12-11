@@ -1,0 +1,17 @@
+title: Knowledge check
+passing_score: 70
+questions:
+  - text: "Why can a high overall score coexist with a serious weakness?"
+    type: mcq
+    options:
+      - "Because the index is random"
+      - "Because aggregation lets strong indicators offset weak ones"
+      - "Because all goals have equal data quality"
+      - "Because ranks are calculated before scores"
+    answer: 1
+    explanation: "Aggregation can let strengths compensate for weaknesses. The component scores are needed to see the weakness."
+  - text: "The index measures every dimension of the SDGs equally well."
+    type: truefalse
+    options: ["True", "False"]
+    answer: 1
+    explanation: "It can only include indicators with comparable data. Hard-to-measure dimensions may be under-represented."

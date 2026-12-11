@@ -36,10 +36,11 @@ codes such as `IDN` all resolve to the right profile.
 
 ## Search engines
 
-`/sitemap.xml` lists every page — home, about, the 17 goals, the 166 countries and the regional
-and income aggregates. `/robots.txt` points crawlers at it and keeps them out of `/search/`,
-`/api/`, `/healthz` and `/admin/`. Behind the TLS-terminating proxy both advertise `https://`
-URLs automatically.
+`/sitemap.xml` lists every page — home, about, the 17 goals, the 166 countries, the regional
+and income aggregates, and every published course and lesson. `/robots.txt` points crawlers at it
+and keeps them out of `/search/`, `/api/`, `/healthz`, `/admin/`, certificate verification and
+the learner account pages. Behind the TLS-terminating proxy both advertise `https://` URLs
+automatically.
 
 ## Handling of the data
 
@@ -142,6 +143,60 @@ python manage.py build_forecasts                   # persist 2030 projections
 `ingest_data --all` refreshes every enabled adapter independently. A failed source records a
 failed `DataIngestionRun`, opens a circuit breaker after repeated failures, and leaves all
 existing observations and pages available. Ingestion never runs during a page render.
+
+## Self-hosted learning layer
+
+The `learning` app adds original SDG courses to the same site and design
+system. It is not a link-out to an external course provider.
+
+**Routes**
+
+- `/learn/` — published course catalogue with progress.
+- `/learn/<course>/` — course outline, progress, final assessment and certificate.
+- `/learn/<course>/<module>/<lesson>/` — Markdown lesson, optional quiz, and
+  "Mark complete".
+- `/learn/<course>/assessment/` — final assessment, unlocked when every lesson
+  is complete.
+- `/learn/verify/<uuid>/` — public certificate verification.
+- `/learn/certificate/<uuid>/pdf/` — certificate download for the owner.
+- `/accounts/login/`, `/accounts/signup/`, `/accounts/logout/` — learner accounts.
+- `/api/v1/courses/`, `/api/v1/courses/<slug>/`,
+  `/api/v1/lessons/<course>/<module>/<lesson>/`,
+  `/api/v1/certificates/<uuid>/verify/` — public read-only learning API.
+- `/api/v1/me/progress/` — authenticated progress read/write.
+
+**Authoring**
+
+Course content lives in `learning/content/<course>/<module>/<lesson>.md` with
+YAML front matter (`title`, `order`, `minutes`, `goal`, `indicator`, `quiz`,
+`draft`) and quiz YAML beside it. After editing or adding content:
+
+```bash
+python manage.py seed_courses
+```
+
+The command is idempotent; `--prune` removes rows whose source files have
+disappeared. Markdown supports headings, paragraphs, emphasis, links, lists,
+blockquotes, fenced code and pipe tables. Raw HTML is escaped.
+
+**Progress and certificates**
+
+Anonymous progress is stored in `localStorage` under a client-generated UUID.
+Signed-in learners have `Enrollment` and `Progress` rows; the course page offers
+to merge browser progress into the account. Completing every lesson and passing
+the final assessment records course completion and generates a PDF certificate
+with a UUID and a public verification URL. Certificate generation failure never
+blocks completion and is retried on download.
+
+**Localisation**
+
+The site shell and learning UI are translated into Indonesian, Spanish,
+Portuguese and French, with a language selector in the header. Course, module
+and lesson titles and descriptions are translated in front matter
+(`title_id`, `title_es`, `title_pt`, `title_fr`, and the same for descriptions).
+A lesson body can be translated by adding a sibling
+`<lesson>.<lang>.md` file; untranslated bodies fall back to English with a
+visible notice.
 
 ## Public API quick reference
 
@@ -321,6 +376,19 @@ information/
   static/css/home.css                restrained UN-blue landing page
   static/js/home.js                  map, filters and automatic source refresh
   static/js/charts.js                SVG line charts and sparklines, no external library
+learning/
+  models.py                          Course, Module, Lesson, Quiz, Question, Enrollment, Progress, Certificate
+  content/                           Markdown lessons, YAML quizzes and translated bodies
+  services/content.py                front-matter parser and idempotent seed_courses loader
+  services/grading.py                server-side quiz grading
+  services/progress.py               enrolment, completion, anonymous merge
+  services/certificates.py           dependency-free PDF certificate writer and verification
+  markdown.py                        safe Markdown subset renderer
+  yamlmini.py                        dependency-free YAML subset reader
+  views/                             catalogue, lesson, assessment, accounts, certificate, API views
+  templates/learning/                catalogue, course, lesson, assessment, auth, verify
+  static/learning/                   learning design layer and anonymous-progress JavaScript
+  management/commands/seed_courses.py  load content into the database
 unsdg/                               Django project settings
 Dockerfile, docker-compose.yml       container build and local orchestration
 docker-entrypoint.sh                 migrate, then gunicorn

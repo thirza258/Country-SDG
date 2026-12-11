@@ -1,0 +1,17 @@
+title: Knowledge check
+passing_score: 70
+questions:
+  - text: "Country A scores 60 and Country B scores 80. What is the absolute gap?"
+    type: mcq
+    options:
+      - "20 index points"
+      - "25%"
+      - "33%"
+      - "140 points"
+    answer: 0
+    explanation: "The absolute gap is 80 minus 60, or 20 index points. Relative gaps depend on which denominator you use."
+  - text: "Mixing different latest years in a country comparison is always safe."
+    type: truefalse
+    options: ["True", "False"]
+    answer: 1
+    explanation: "A common year is preferable. If years differ, the comparison should say so explicitly."

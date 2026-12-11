@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load learning_i18n %}
+
+{% block title %}{% t "Create account" %} &mdash; Country-SDG{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <section class="panel auth-panel">
+    <div class="panel-head">
+      <p class="eyebrow">{% t "Your learning" %}</p>
+      <h1>{% t "Create account" %}</h1>
+      <p class="muted">{% t "Create a free account to save progress and earn certificates." %}</p>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}" />
+      {% if form.non_field_errors %}
+      <div class="form-errors">{{ form.non_field_errors }}</div>
+      {% endif %}
+      <div class="field-row">
+        <label for="id_username">{% t "Username" %}</label>
+        {{ form.username }}
+        {% if form.username.errors %}<span class="field-error">{{ form.username.errors|striptags }}</span>{% endif %}
+      </div>
+      <div class="field-row">
+        <label for="id_first_name">{% t "Display name" %}</label>
+        {{ form.first_name }}
+        {% if form.first_name.errors %}<span class="field-error">{{ form.first_name.errors|striptags }}</span>{% endif %}
+      </div>
+      <div class="field-row">
+        <label for="id_email">{% t "Email address" %}</label>
+        {{ form.email }}
+        {% if form.email.errors %}<span class="field-error">{{ form.email.errors|striptags }}</span>{% endif %}
+      </div>
+      <div class="field-row">
+        <label for="id_password1">{% t "Password" %}</label>
+        {{ form.password1 }}
+        {% if form.password1.errors %}<span class="field-error">{{ form.password1.errors|striptags }}</span>{% endif %}
+      </div>
+      <div class="field-row">
+        <label for="id_password2">{% t "Confirm password" %}</label>
+        {{ form.password2 }}
+        {% if form.password2.errors %}<span class="field-error">{{ form.password2.errors|striptags }}</span>{% endif %}
+      </div>
+      <button type="submit">{% t "Create account" %}</button>
+    </form>
+    <p class="muted small" style="margin-top:1rem">
+      {% t "Already have an account?" %}
+      <a href="{% url 'learning:signin' %}?next={{ next|urlencode }}">{% t "Sign in" %}</a>
+    </p>
+  </section>
+</div>
+{% endblock %}

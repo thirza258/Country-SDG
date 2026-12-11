@@ -1,0 +1,12 @@
+title: Knowledge check
+passing_score: 70
+questions:
+  - text: "How does the API represent a missing observation?"
+    type: mcq
+    options:
+      - "As zero"
+      - "As the string 'missing'"
+      - "It omits the observation rather than returning zero"
+      - "As the regional average"
+    answer: 2
+    explanation: "The API never converts missing data to zero. The observation is omitted, and the status field describes the values that are present."

@@ -1,0 +1,21 @@
+title: Knowledge check
+passing_score: 70
+questions:
+  - text: "What is a goal score on this site?"
+    type: mcq
+    options:
+      - "A single official UN indicator"
+      - "A composite of several indicators selected for that goal"
+      - "The country's rank among 166 countries"
+      - "The amount of money spent on that goal"
+    answer: 1
+    explanation: "Each goal score is a composite. It is a summary of several indicators, not one official indicator."
+  - text: "A country has a high Goal 2 score. What can you conclude?"
+    type: mcq
+    options:
+      - "Its food policy caused the score"
+      - "It scores well on the measures the index uses for Goal 2"
+      - "It has no hunger at all"
+      - "It will reach the 2030 target"
+    answer: 1
+    explanation: "The score describes the index measures. It does not prove causation, eliminate hunger, or guarantee future progress."

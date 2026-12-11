@@ -1,0 +1,17 @@
+title: Knowledge check
+passing_score: 70
+questions:
+  - text: "The Goal 2 score is best understood as…"
+    type: mcq
+    options:
+      - "the number of hungry people in a country"
+      - "a composite of several hunger, nutrition and agriculture measures"
+      - "the country's food imports"
+      - "an official UN ranking"
+    answer: 1
+    explanation: "It is a composite diagnostic, not a headcount and not an official UN score."
+  - text: "Goal 2 covers only undernourishment."
+    type: truefalse
+    options: ["True", "False"]
+    answer: 1
+    explanation: "Goal 2 also covers food security, nutrition, sustainable agriculture, investment, trade and food-price volatility."

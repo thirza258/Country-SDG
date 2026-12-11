@@ -1,0 +1,17 @@
+title: Knowledge check
+passing_score: 70
+questions:
+  - text: "What makes a country comparison defensible?"
+    type: mcq
+    options:
+      - "Choosing the highest-scoring country as the winner"
+      - "Naming the edition, the comparison group and the missing data"
+      - "Ignoring the year to keep the table simple"
+      - "Using only the overall index score"
+    answer: 1
+    explanation: "A defensible comparison names what is being compared, when, and what is uncertain or missing."
+  - text: "Outcome indicators and driver indicators always move together in the short run."
+    type: truefalse
+    options: ["True", "False"]
+    answer: 1
+    explanation: "Drivers such as investment can change before outcomes such as stunting, and the relationship can vary by context."

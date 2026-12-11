@@ -19,6 +19,10 @@ from django.urls import include, path
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("i18n/", include("django.conf.urls.i18n")),
+    # The learning app owns /learn/, learner accounts and its API endpoints.
+    path("", include("learning.api_urls")),
+    path("", include("learning.urls")),
     # The intelligence app owns the expanded sections and the multi-entity
     # search route.  Defining it first lets /search/ replace the legacy
     # country-only search without changing the legacy country/goal pages.

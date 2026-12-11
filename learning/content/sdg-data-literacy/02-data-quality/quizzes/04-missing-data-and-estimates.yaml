@@ -1,0 +1,21 @@
+title: Knowledge check
+passing_score: 70
+questions:
+  - text: "A country has no published value for an indicator. How should the site show it?"
+    type: mcq
+    options:
+      - "As zero, so the table stays complete"
+      - "As missing or not assessed, never as zero"
+      - "As the regional average"
+      - "As last year's value"
+    answer: 1
+    explanation: "Missing must not be converted to zero. The site omits the value or marks the country as not assessed."
+  - text: "Why does an estimated value need a status flag?"
+    type: mcq
+    options:
+      - "Because estimates are always wrong"
+      - "Because the reader should know it was modelled rather than directly measured"
+      - "Because estimates cannot be compared over time"
+      - "Because only official UN values may be shown"
+    answer: 1
+    explanation: "The flag tells the reader how the value was produced. It remains useful, but it is not the same as a direct measurement."

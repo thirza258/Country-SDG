@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% load static learning_i18n %}
+
+{% block title %}{{ lesson.localized_title }} &mdash; {{ course.localized_title }}{% endblock %}
+{% block description %}{{ lesson.localized_title }}: {{ lesson.localized_body_md|striptags|truncatewords:30 }}{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <p class="small muted" style="margin:1.2rem 0 0">
+    <a href="{% url 'learning:catalog' %}">{% t "Courses" %}</a> /
+    <a href="{% url 'learning:course' course.slug %}">{{ course.localized_title }}</a> /
+    {{ module.localized_title }}
+  </p>
+</div>
+
+<div class="wrap">{% include "learning/_merge_banner.html" %}</div>
+
+<div class="wrap lesson-layout">
+  <article class="lesson-main panel">
+    {% if is_draft_preview %}
+    <p class="badge is-draft">{% t "Draft preview" %}</p>
+    {% endif %}
+    <header style="margin-bottom:1rem">
+      <p class="eyebrow">{{ module.localized_title }}</p>
+      <h1>{{ lesson.localized_title }}</h1>
+      <p class="muted small">
+        {{ lesson.minutes }} {% t "min" %}
+        {% if related_goal %} &middot; {% t "Goal" %} {{ related_goal.number }}: {{ related_goal.title }}{% endif %}
+      </p>
+    </header>
+
+    {% if body_translation_missing %}
+    <p class="badge">{% t "This lesson is available in English for now." %}</p>
+    {% endif %}
+
+    <div class="prose lesson-body">
+      {{ body_html|safe }}
+    </div>
+
+    {% if related_goal or related_indicator %}
+    <div class="pill-row" style="margin-top:1.2rem">
+      {% if related_goal %}
+      <a class="pill" href="{% url 'goal' related_goal.number %}">
+        {% t "Explore on the Goal page" %} &rarr;
+      </a>
+      {% endif %}
+      {% if related_indicator %}
+      <a class="pill" href="{% url 'indicator_detail' related_indicator.code %}">
+        {% t "Explore this indicator" %}: {{ related_indicator.code }} &rarr;
+      </a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <form class="lesson-actions" method="post" action="{% url 'learning:lesson' course.slug module.slug lesson.slug %}"
+          id="complete-lesson-form"
+          data-course-slug="{{ course.slug }}"
+          data-module-slug="{{ module.slug }}"
+          data-lesson-slug="{{ lesson.slug }}"
+          data-authenticated="{% if user.is_authenticated %}1{% else %}0{% endif %}">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="complete" />
+      {% if is_complete %}
+      <span class="badge is-complete">{% t "Lesson complete" %}</span>
+      {% else %}
+      <button type="submit">{% t "Mark complete" %}</button>
+      {% endif %}
+      {% if not user.is_authenticated %}
+      <span class="muted small" id="anon-saved-note" hidden>{% t "Your progress is saved in this browser." %}</span>
+      {% endif %}
+    </form>
+
+    {% if quiz %}
+    <section class="quiz-card" aria-labelledby="quiz-heading" style="margin-top:1.5rem">
+      <h2 id="quiz-heading">{{ quiz.title|default:"Quiz" }}</h2>
+      {% if quiz.description %}<p class="muted">{{ quiz.description }}</p>{% endif %}
+      {% if learning_language != 'en' %}<p class="muted small">{% t "Quiz questions and explanations are currently in English." %}</p>{% endif %}
+      {% if quiz_result %}
+        {% include "learning/_quiz_result.html" with result=quiz_result %}
+      {% else %}
+        <form method="post" action="{% url 'learning:lesson' course.slug module.slug lesson.slug %}">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="quiz" />
+          <p class="muted small">{% t "Pass mark" %}: {{ quiz.passing_score }}%</p>
+          {% for question in quiz.questions.all %}
+          <fieldset class="question">
+            <legend>{{ forloop.counter }}. {{ question.text }}</legend>
+            <div class="options">
+              {% for option in question.options %}
+              <label class="option">
+                <input type="radio" name="answer_{{ question.id }}" value="{{ forloop.counter0 }}" required />
+                <span>{{ option }}</span>
+              </label>
+              {% endfor %}
+            </div>
+          </fieldset>
+          {% endfor %}
+          <p style="margin-top:1rem"><button type="submit">{% t "Submit answers" %}</button></p>
+        </form>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    <nav class="lesson-nav" aria-label="Lesson navigation">
+      <span>
+        {% if previous_lesson %}
+        <a class="button secondary" href="{% url 'learning:lesson' course.slug previous_lesson.module.slug previous_lesson.slug %}">&larr; {% t "Previous" %}</a>
+        {% endif %}
+      </span>
+      <span>
+        {% if next_lesson %}
+        <a class="button" href="{% url 'learning:lesson' course.slug next_lesson.module.slug next_lesson.slug %}">{% t "Next" %} &rarr;</a>
+        {% endif %}
+      </span>
+    </nav>
+  </article>
+
+  <aside class="lesson-sidebar">
+    <div class="panel">
+      <div class="panel-head">
+        <h2><a href="{% url 'learning:course' course.slug %}">{{ course.localized_title }}</a></h2>
+        <p class="muted small">{% t "Course outline" %}</p>
+      </div>
+      {% if user.is_authenticated %}
+      <div class="progress">
+        <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ summary.percent }}" aria-label="{% t 'Progress' %}"><span style="width: {{ summary.percent }}%"></span></div>
+        <div class="progress-label">
+          <span>{% if summary.is_complete %}{% t "Completed" %}{% else %}{{ summary.percent }}%{% endif %}</span>
+          <span>{{ summary.completed }}/{{ summary.total }}</span>
+        </div>
+      </div>
+      {% else %}
+      <div class="progress" data-anon-course-progress data-course-slug="{{ course.slug }}">
+        <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="{% t 'Progress' %}"><span></span></div>
+        <div class="progress-label"><span></span><span></span></div>
+      </div>
+      {% endif %}
+      <ul class="outline-list" style="margin-top:0.9rem">
+        {% for module_item in course.modules.all %}
+          {% if module_item.lessons.all %}
+          <li><p class="eyebrow" style="margin:0.7rem 0 0.1rem">{{ module_item.localized_title }}</p></li>
+          {% for item in module_item.lessons.all %}
+          {% if item.published %}
+          <li>
+            <a href="{% url 'learning:lesson' course.slug module_item.slug item.slug %}"
+               class="{% if item.pk == lesson.pk %}is-current{% endif %}"
+               {% if item.pk == lesson.pk %}aria-current="page"{% endif %}
+               data-anon-lesson
+               data-course-slug="{{ course.slug }}"
+               data-module-slug="{{ module_item.slug }}"
+               data-lesson-slug="{{ item.slug }}">
+              <span>{{ item.localized_title }}</span>
+            </a>
+          </li>
+          {% endif %}
+          {% endfor %}
+          {% endif %}
+        {% endfor %}
+      </ul>
+    </div>
+
+    {% if course.final_quiz %}
+    <div class="panel">
+      <div class="panel-head"><h2>{% t "Final assessment" %}</h2></div>
+      {% if user.is_authenticated and summary.final_unlocked %}
+      <a class="button" href="{% url 'learning:assessment' course.slug %}">{% t "Take the final assessment" %}</a>
+      {% else %}
+      <p class="muted small">{% t "Final assessment unlocked when all lessons are complete." %}</p>
+      {% if not user.is_authenticated %}
+      <a class="button secondary" href="{% url 'learning:assessment' course.slug %}" id="anon-final-link" data-course-slug="{{ course.slug }}" hidden>{% t "Take the final assessment" %}</a>
+      {% endif %}
+      {% endif %}
+    </div>
+    {% endif %}
+  </aside>
+</div>
+
+<script type="application/ld+json">{{ lesson_jsonld|safe }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'learning/learning.js' %}"></script>
+{% endblock %}

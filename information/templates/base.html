@@ -1,5 +1,5 @@
-{% load static %}<!DOCTYPE html>
-<html lang="en">
+{% load static learning_i18n %}<!DOCTYPE html>
+<html lang="{{ learning_language|default:'en' }}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -10,6 +10,7 @@
     />
     <link rel="stylesheet" href="{% static 'css/styles.css' %}" />
     <link rel="stylesheet" href="{% static 'css/portal.css' %}" />
+    <link rel="stylesheet" href="{% static 'learning/learning.css' %}" />
     {% block styles %}{% endblock %}
     <link rel="icon" href="{% static 'assets/E-WEB-Goal-13.png' %}" />
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3592604467898331"
@@ -54,27 +55,50 @@
         </a>
 
         <nav class="site-nav" aria-label="Main">
-          <a href="{% url 'overview' %}" {% if active == 'overview' or active == 'home' %}aria-current="page"{% endif %}>Overview</a>
-          <a href="{% url 'countries_index' %}" {% if active == 'countries' %}aria-current="page"{% endif %}>Countries</a>
-          <a href="{% url 'goals_index' %}" {% if active == 'goals' %}aria-current="page"{% endif %}>Goals</a>
-          <a href="{% url 'indicators_index' %}" {% if active == 'indicators' %}aria-current="page"{% endif %}>Indicators</a>
-          <a href="{% url 'comparison' %}" {% if active == 'compare' %}aria-current="page"{% endif %}>Compare</a>
-          <a href="{% url 'regions_index' %}" {% if active == 'regions' %}aria-current="page"{% endif %}>Regions</a>
-          <a href="{% url 'explorer' %}" {% if active == 'explorer' %}aria-current="page"{% endif %}>Data</a>
-          <a href="{% url 'research_index' %}" {% if active == 'research' %}aria-current="page"{% endif %}>Research</a>
+          <a href="{% url 'overview' %}" {% if active == 'overview' or active == 'home' %}aria-current="page"{% endif %}>{% t "Overview" %}</a>
+          <a href="{% url 'countries_index' %}" {% if active == 'countries' %}aria-current="page"{% endif %}>{% t "Countries" %}</a>
+          <a href="{% url 'goals_index' %}" {% if active == 'goals' %}aria-current="page"{% endif %}>{% t "Goals" %}</a>
+          <a href="{% url 'indicators_index' %}" {% if active == 'indicators' %}aria-current="page"{% endif %}>{% t "Indicators" %}</a>
+          <a href="{% url 'comparison' %}" {% if active == 'compare' %}aria-current="page"{% endif %}>{% t "Compare" %}</a>
+          <a href="{% url 'regions_index' %}" {% if active == 'regions' %}aria-current="page"{% endif %}>{% t "Regions" %}</a>
+          <a href="{% url 'explorer' %}" {% if active == 'explorer' %}aria-current="page"{% endif %}>{% t "Data" %}</a>
+          <a href="{% url 'research_index' %}" {% if active == 'research' %}aria-current="page"{% endif %}>{% t "Research" %}</a>
+          <a href="{% url 'learning:catalog' %}" {% if active == 'learn' %}aria-current="page"{% endif %}>{% t "Learn" %}</a>
           <details class="nav-more">
-            <summary{% if active in 'methodology quality sources downloads progress reports about' %} class="is-current"{% endif %}>More</summary>
+            <summary{% if active in 'methodology quality sources downloads progress reports about' %} class="is-current"{% endif %}>{% t "More" %}</summary>
             <div class="nav-more-panel">
-              <a href="{% url 'methodology' %}">Methodology</a>
-              <a href="{% url 'progress_2030' %}">2030 tracker</a>
-              <a href="{% url 'data_quality' %}">Data quality</a>
-              <a href="{% url 'sources_page' %}">Source registry</a>
-              <a href="{% url 'report_builder' %}">Reports</a>
-              <a href="{% url 'downloads' %}">Downloads &amp; API</a>
-              <a href="{% url 'about' %}">About the data</a>
+              <a href="{% url 'methodology' %}">{% t "Methodology" %}</a>
+              <a href="{% url 'progress_2030' %}">{% t "2030 tracker" %}</a>
+              <a href="{% url 'data_quality' %}">{% t "Data quality" %}</a>
+              <a href="{% url 'sources_page' %}">{% t "Source registry" %}</a>
+              <a href="{% url 'report_builder' %}">{% t "Reports" %}</a>
+              <a href="{% url 'downloads' %}">{% t "Downloads & API" %}</a>
+              <a href="{% url 'about' %}">{% t "About the data" %}</a>
+              {% if user.is_authenticated %}
+              <a href="{% url 'learning:catalog' %}">{% t "Your learning" %}</a>
+              <form class="inline-form" action="{% url 'learning:signout' %}" method="post">
+                {% csrf_token %}
+                <button class="linkish" type="submit">{% t "Sign out" %}</button>
+              </form>
+              {% else %}
+              <a href="{% url 'learning:signin' %}?next={{ request.get_full_path|urlencode }}">{% t "Sign in" %}</a>
+              <a href="{% url 'learning:signup' %}?next={{ request.get_full_path|urlencode }}">{% t "Create account" %}</a>
+              {% endif %}
             </div>
           </details>
         </nav>
+
+        <form class="language-switch" action="{% url 'set_language' %}" method="post">
+          {% csrf_token %}
+          <label class="visually-hidden" for="language-select">{% t "Language" %}</label>
+          <select id="language-select" name="language" onchange="this.form.submit()">
+            {% for code, name in learning_languages %}
+            <option value="{{ code }}" {% if code == learning_language %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+          </select>
+          <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+          <noscript><button type="submit">{% t "Language" %}</button></noscript>
+        </form>
 
         <form class="country-search" action="{% url 'search' %}" method="get" role="search">
           <label class="visually-hidden" for="country-input">Search countries, goals or indicators</label>
@@ -84,7 +108,7 @@
             list="entity-list"
             type="text"
             autocomplete="off"
-            placeholder="Search countries, goals, indicators&hellip;"
+            placeholder="{% t 'Search countries, goals, indicators…' %}"
             required
           />
           <button type="submit">Search</button>
@@ -102,7 +126,7 @@
     <footer class="site-footer">
       <div class="wrap footer-grid">
         <div>
-          <h2>About this site</h2>
+          <h2>{% t "About this site" %}</h2>
           <p>
             Explore published SDG Index scores alongside automatically refreshed UN indicators.
             Each source keeps its own dates and methodology. Missing observations are shown as
@@ -116,7 +140,7 @@
           </p>
         </div>
         <div>
-          <h2>Data sources</h2>
+          <h2>{% t "Data sources" %}</h2>
           <ul class="plain">
             <li><a href="https://data360.worldbank.org/en/dataset/UN_SDG">World Bank Data360 &middot; UN SDG</a></li>
             <li><a href="https://www.sdg.org/">SDG.org &middot; SDG Data Alliance</a></li>
@@ -126,7 +150,7 @@
           <p class="muted">{{ sources.credit }}</p>
         </div>
         <div>
-          <h2>The 17 goals</h2>
+          <h2>{% t "The 17 goals" %}</h2>
           <ul class="plain goal-links">
             {% for goal in goals %}
             <li>
@@ -143,9 +167,9 @@
           The Sustainable Development Goals are a United Nations framework. This site is an
           independent presentation of published SDG data and is not affiliated with the
           United Nations.
-          &middot; <a href="{% url 'privacy' %}">Privacy Policy</a>
-          &middot; <a href="{% url 'terms' %}">Terms of Service</a>
-          &middot; <a href="{% url 'sitemap' %}">Sitemap</a>
+          &middot; <a href="{% url 'privacy' %}">{% t "Privacy Policy" %}</a>
+          &middot; <a href="{% url 'terms' %}">{% t "Terms of Service" %}</a>
+          &middot; <a href="{% url 'sitemap' %}">{% t "Sitemap" %}</a>
           &middot; This project is under <a href="https://nevatal.id">nevatal.id</a> for educational purposes.
         </p>
       </div>

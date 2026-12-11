@@ -135,6 +135,44 @@ methodology page at `/methodology/`.
 - `DATABASE_URL` enables PostgreSQL/MySQL; SQLite remains the zero-dependency
   default. Indexes cover country, indicator, year, source and status queries.
 
+### Learning layer
+
+- `learning` Django app with `Course`, `Module`, `Lesson`, `Quiz`, `Question`,
+  `Enrollment`, `Progress` and `Certificate` models.
+- Markdown lessons under `learning/content/` with YAML front matter and quiz
+  YAML. `python manage.py seed_courses` upserts content idempotently, respects
+  `draft: true`, and never overwrites progress.
+- Native catalogue (`/learn/`), course home, lesson pages, server-side quiz
+  grading with per-question explanations, and a final assessment that unlocks
+  only when all published lessons are complete.
+- Anonymous progress in `localStorage`; registered progress in the database;
+  user-confirmed merge of browser progress into an account.
+- Dependency-free PDF certificate generation, owner-only download and a public
+  `/learn/verify/<uuid>/` page. Generation is retried on download and never
+  blocks course completion.
+- Read-only course/lesson/certificate API and authenticated progress API under
+  `/api/v1/`.
+- Course/lesson sitemap entries, schema.org `Course`/`LearningResource` JSON-LD,
+  goal-page related-lesson cards, and robots exclusions for verification and
+  account pages.
+- Localisation into Indonesian, Spanish, Portuguese and French: a header
+  language selector, translated site shell and learning UI, translated course
+  metadata, and `<lesson>.<lang>.md` body translations with an English fallback.
+- Tests cover rendering, quiz scoring, progress and merging, certificates,
+  draft permissions, API contracts, sitemap/JSON-LD, the content pipeline and
+  localisation.
+
+### Boundaries of the learning release
+
+- Courses are authored in Markdown/YAML and committed to git; there is no web
+  WYSIWYG editor.
+- Videos, cohorts, forums, payments and SCORM/xAPI are out of scope.
+- The public API deliberately omits quiz questions and answer keys; quizzes are
+  web-only in this release.
+- Lesson body translations are added file by file. Untranslated bodies fall
+  back to English and the page says so; course, module and lesson titles are
+  translated for all four additional locales.
+
 ## Deliberate boundaries
 
 - The full UN indicator hierarchy is present for all 251 indicators, but this
@@ -159,12 +197,16 @@ methodology page at `/methodology/`.
 
 ```bash
 python manage.py check
-python manage.py test information intelligence
+python manage.py test information intelligence learning
 ```
 
 The suite covers the legacy SDG Index regressions (published values, missing
 vs zero, aliases, source caching, sitemaps and optional services) plus the new
 catalogue shape, provenance, country themes, comparison engine, trend and
 forecast behaviour, every new page, API contracts, CSV/XLSX/JSON/PDF exports,
-report round-trips and ingestion failure isolation. A clean `migrate` against
-an empty database is also verified during delivery.
+report round-trips and ingestion failure isolation. The learning tests add
+course/lesson rendering, server-side quiz scoring, anonymous progress merging,
+certificates and verification, draft permissions, API contracts, sitemap and
+JSON-LD output, the Markdown/YAML content pipeline and the four additional
+locales. A clean `migrate` against an empty database is also verified during
+delivery.

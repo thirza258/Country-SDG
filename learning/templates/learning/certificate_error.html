@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load static learning_i18n %}
+
+{% block title %}{% t "Certificate" %} &mdash; Country-SDG{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <section class="panel" style="max-width:44rem;margin:2rem auto">
+    <div class="panel-head">
+      <h1>{% t "Certificate" %}</h1>
+      <p class="muted">{% t "The certificate could not be generated right now." %}</p>
+    </div>
+    <p class="small muted">{{ error }}</p>
+    <p class="lesson-actions">
+      <a class="button" href="{% url 'learning:certificate_download' certificate.uuid %}">{% t "Try again" %}</a>
+      <a class="button secondary" href="{% url 'learning:course' certificate.enrollment.course.slug %}">{% t "Back to course" %}</a>
+    </p>
+  </section>
+</div>
+{% endblock %}

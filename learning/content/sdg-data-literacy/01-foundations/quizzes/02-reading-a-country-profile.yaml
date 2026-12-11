@@ -1,0 +1,21 @@
+title: Knowledge check
+passing_score: 70
+questions:
+  - text: "On a country trend chart, what does the dashed line usually represent?"
+    type: mcq
+    options:
+      - "The country's own history before 2000"
+      - "A regional average or the world, provided as context"
+      - "The 2030 target"
+      - "A forecast"
+    answer: 1
+    explanation: "The dashed lines put the country in context, usually with its regional average and the world. They are not targets or forecasts."
+  - text: "A country has no score for Goal 14. What does the site mean by that?"
+    type: mcq
+    options:
+      - "The country scored zero on Goal 14"
+      - "The country has no comparable observation for that goal"
+      - "Goal 14 does not apply to any country"
+      - "The country has left the United Nations"
+    answer: 1
+    explanation: "Missing data is shown as missing, not as zero. The goal page lists not-assessed countries separately."

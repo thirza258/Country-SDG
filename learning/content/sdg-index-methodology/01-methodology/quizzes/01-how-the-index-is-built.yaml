@@ -1,0 +1,17 @@
+title: Knowledge check
+passing_score: 70
+questions:
+  - text: "Which of these is a construction choice inside a composite index?"
+    type: mcq
+    options:
+      - "The country's flag"
+      - "Indicator selection, normalisation, weighting and aggregation"
+      - "The publication language"
+      - "The website colour scheme"
+    answer: 1
+    explanation: "Those four choices determine how the index is built and how its scores should be interpreted."
+  - text: "Changing the normalisation baseline can change the ranking even if the underlying data does not change."
+    type: truefalse
+    options: ["True", "False"]
+    answer: 0
+    explanation: "Normalisation is a modelling choice. A different baseline or scale can move scores and ranks."

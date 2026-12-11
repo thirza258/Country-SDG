@@ -1,0 +1,17 @@
+title: Knowledge check
+passing_score: 70
+questions:
+  - text: "Which of these is the best way to make a figure traceable?"
+    type: mcq
+    options:
+      - "Quote it without a year to keep the sentence short"
+      - "Record the indicator, source, year, unit and direction"
+      - "Use the highest value you can find"
+      - "Convert every indicator to a percentage"
+    answer: 1
+    explanation: "A traceable claim names the indicator, its custodian, the observation year, and the unit and direction. Without those, the reader cannot verify it."
+  - text: "An 'estimated' or 'modelled' observation can be treated exactly like a measured one."
+    type: truefalse
+    options: ["True", "False"]
+    answer: 1
+    explanation: "Estimates and modelled values are flagged for a reason. They carry uncertainty and should be described as estimates, not as direct measurements."

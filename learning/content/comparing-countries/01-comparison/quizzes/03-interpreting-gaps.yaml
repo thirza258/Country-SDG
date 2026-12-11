@@ -1,0 +1,21 @@
+title: Knowledge check
+passing_score: 70
+questions:
+  - text: "A narrowing gap between two countries could mean…"
+    type: mcq
+    options:
+      - "Only that the lower country is catching up"
+      - "That one is catching up, the other is falling, or both"
+      - "That both countries are identical"
+      - "That the data is wrong"
+    answer: 1
+    explanation: "A narrowing gap can be produced by either country's movement. Check each country's trend before describing convergence."
+  - text: "Why can a one-point change move a country several ranks?"
+    type: mcq
+    options:
+      - "Because ranks are random"
+      - "Because many countries can be clustered near the same score"
+      - "Because the index has only 17 values"
+      - "Because ranks ignore the data"
+    answer: 1
+    explanation: "In a dense part of the distribution, small score differences correspond to several rank positions."

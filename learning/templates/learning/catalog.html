@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load static learning_i18n %}
+
+{% block title %}{% t "Course catalog" %} &mdash; Country-SDG{% endblock %}
+{% block description %}{% t "Learn SDG data skills with short, original courses built on this site's data." %}{% endblock %}
+
+{% block content %}
+<section class="learning-hero">
+  <div class="wrap">
+    <p class="eyebrow">{% t "Independent learning" %}</p>
+    <h1>{% t "Course catalog" %}</h1>
+    <p class="lede">{% t "Learn SDG data skills with short, original courses built on this site's data." %}</p>
+    {% if user.is_authenticated %}
+    <div class="learning-stats">
+      <span class="badge">{{ summary.started }} {% t "courses" %} {% t "started" %}</span>
+      <span class="badge is-complete">{{ summary.completed }} {% t "completed" %}</span>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<div class="wrap">
+  {% include "learning/_merge_banner.html" %}
+
+  {% if courses %}
+  <div class="course-grid">
+    {% for row in courses %}
+    <a class="course-card" href="{% url 'learning:course' row.course.slug %}"
+       data-course-slug="{{ row.course.slug }}" data-lesson-count="{{ row.lessons }}">
+      {% if row.course.goal %}
+      <p class="eyebrow" style="color: {{ row.course.goal.color }}">
+        {% t "Goal" %} {{ row.course.goal.number }} &middot; {{ row.course.goal.title }}
+      </p>
+      {% else %}
+      <p class="eyebrow">{% t "Course" %}</p>
+      {% endif %}
+      <h2>{{ row.course.localized_title }}</h2>
+      <p class="course-desc">{{ row.course.localized_description|truncatewords:28 }}</p>
+      <div class="course-meta">
+        <span>{{ row.modules }} {% t "modules" %}</span>
+        <span>{{ row.lessons }} {% t "lessons" %}</span>
+        <span>{{ row.minutes }} {% t "min" %}</span>
+        <span>{% t row.course.get_level_display %}</span>
+      </div>
+      {% if row.summary %}
+      <div class="progress">
+        <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ row.percent }}" aria-label="{% t 'Progress' %}"><span style="width: {{ row.percent }}%"></span></div>
+        <div class="progress-label">
+          <span>{% if row.summary.is_complete %}{% t "Completed" %}{% else %}{{ row.percent }}%{% endif %}</span>
+          <span>{{ row.summary.completed }}/{{ row.summary.total }}</span>
+        </div>
+      </div>
+      {% elif not user.is_authenticated %}
+      <div class="progress" data-anon-progress hidden>
+        <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="{% t 'Progress' %}"><span></span></div>
+        <div class="progress-label"><span></span><span></span></div>
+      </div>
+      {% endif %}
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="panel"><div class="empty-state">{% t "No courses published yet." %}</div></div>
+  {% endif %}
+
+  {% if not user.is_authenticated %}
+  <section class="panel">
+    <div class="panel-head">
+      <h2>{% t "Create a free account to save progress and earn certificates." %}</h2>
+    </div>
+    <p class="lesson-actions">
+      <a class="button" href="{% url 'learning:signup' %}?next={{ request.path|urlencode }}">{% t "Create account" %}</a>
+      <a class="button secondary" href="{% url 'learning:signin' %}?next={{ request.path|urlencode }}">{% t "Sign in" %}</a>
+    </p>
+    <p class="muted small">{% t "Your progress is saved in this browser." %}</p>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'learning/learning.js' %}"></script>
+{% endblock %}

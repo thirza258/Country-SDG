@@ -1,0 +1,21 @@
+title: Knowledge check
+passing_score: 70
+questions:
+  - text: "Which habit makes an index-based claim more responsible?"
+    type: mcq
+    options:
+      - "Quoting the score without the year"
+      - "Citing the edition, scale and at least one component"
+      - "Using only the rank"
+      - "Ignoring missing data"
+    answer: 1
+    explanation: "The edition, scale and a component score make the claim traceable and prevent a summary from becoming a verdict."
+  - text: "When the index and an official indicator disagree, the responsible response is to…"
+    type: mcq
+    options:
+      - "Use whichever is more convenient"
+      - "Explain the difference and describe what each measures"
+      - "Delete the indicator"
+      - "Average them"
+    answer: 1
+    explanation: "The two measures answer different questions. Explaining the difference is more informative than suppressing one."

@@ -59,7 +59,12 @@ def sources_api(request):
 @require_GET
 @never_cache
 def sitemap(request):
-    return django_sitemap(request, sitemaps={"profiles": ProfileSitemap})
+    from learning.sitemaps import LearningSitemap
+
+    return django_sitemap(
+        request,
+        sitemaps={"profiles": ProfileSitemap, "learning": LearningSitemap},
+    )
 
 
 @require_GET
@@ -86,7 +91,9 @@ def robots(request):
         "User-agent: *\n"
         "Content-Signal: ai-train=yes, search=yes, ai-input=yes\n"
         "Allow: /\nDisallow: /admin/\nDisallow: /api/\n"
-        "Disallow: /search/\nDisallow: /healthz\n\n"
+        "Disallow: /search/\nDisallow: /healthz\n"
+        "Disallow: /learn/verify/\nDisallow: /learn/certificate/\n"
+        "Disallow: /accounts/\n\n"
         f"{ai_agents}\n"
         f"Host: https://sdg.nevatal.id\n"
         f"Sitemap: {sitemap_url}\n"
@@ -251,10 +258,25 @@ def goal(request, number):
         # goal page must keep working even if that app has not been migrated.
         extended = None
 
+    related_lessons = []
+    try:
+        from learning.services.presentation import related_lessons_for_goal
+
+        related_lessons = related_lessons_for_goal(number)
+    except Exception:
+        # The learning app may not be migrated yet; the goal page still renders.
+        related_lessons = []
+
     return render(
         request,
         "goal.html",
-        {**_shell("goals"), "detail": detail, "extended": extended, "chart_data": chart_data},
+        {
+            **_shell("goals"),
+            "detail": detail,
+            "extended": extended,
+            "chart_data": chart_data,
+            "related_lessons": related_lessons,
+        },
     )
 
 

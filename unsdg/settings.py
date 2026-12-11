@@ -69,6 +69,7 @@ INSTALLED_APPS = [
     "django.contrib.sitemaps",
     "information",
     "intelligence",
+    "learning",
 ]
 
 MIDDLEWARE = [
@@ -77,6 +78,7 @@ MIDDLEWARE = [
     # not serve static files itself. Skipped if the package is not installed.
     *(["whitenoise.middleware.WhiteNoiseMiddleware"] if find_spec("whitenoise") else []),
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -99,6 +101,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "intelligence.context_processors.platform",
+                "learning.context_processors.learning",
             ],
         },
     },
@@ -167,6 +170,20 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = "en-us"
 
+# The learning layer ships UI and catalogue translations for these locales.
+# Django's LocaleMiddleware selects one from ?language=, the session, or the
+# browser's Accept-Language header, in that order.
+LANGUAGES = [
+    ("en", "English"),
+    ("id", "Bahasa Indonesia"),
+    ("es", "Español"),
+    ("pt", "Português"),
+    ("fr", "Français"),
+]
+
+LANGUAGE_COOKIE_NAME = "sdg_language"
+LANGUAGE_COOKIE_AGE = 60 * 60 * 24 * 365
+
 TIME_ZONE = "UTC"
 
 USE_I18N = True
@@ -181,6 +198,45 @@ STATIC_URL = "static/"
 STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
 # information/static is found by the app-directories finder; listing it here as
 # well would make collectstatic report every file twice.
+
+MEDIA_URL = "/media/"
+
+
+def _writable_media_dir() -> str:
+    """A writable directory for generated certificate PDFs.
+
+    The repository's ``var/`` directory can be mounted read-only in containers
+    or owned by another user in a local checkout.  Falling back to a private
+    temp directory keeps certificate generation working; only the cache-like
+    PDF artefact is lost between restarts.
+    """
+    candidates = [
+        os.getenv("SDG_MEDIA_ROOT"),
+        str(BASE_DIR / "var" / "media"),
+        str(Path(tempfile.gettempdir()) / "sdg-country-profiles-media"),
+    ]
+    for candidate in candidates:
+        if not candidate:
+            continue
+        directory = Path(candidate)
+        try:
+            directory.mkdir(parents=True, exist_ok=True)
+            probe = directory / ".write-probe"
+            probe.write_text("", encoding="utf-8")
+            probe.unlink()
+            return str(directory)
+        except OSError:
+            continue
+    return tempfile.mkdtemp(prefix="sdg-media-")
+
+
+MEDIA_ROOT = _writable_media_dir()
+
+# Learner accounts are ordinary Django users.  The learning app provides the
+# sign-in, sign-up and sign-out pages.
+LOGIN_URL = "learning:signin"
+LOGIN_REDIRECT_URL = "learning:catalog"
+LOGOUT_REDIRECT_URL = "learning:catalog"
 
 if find_spec("whitenoise") and "test" not in sys.argv:
     STORAGES = {

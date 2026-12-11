@@ -176,6 +176,11 @@ def docs(request):
             "reports": "/api/v1/reports",
             "search": "/api/v1/search?q=Indonesia+poverty",
             "assistant": "POST /api/v1/assistant",
+            "courses": "/api/v1/courses",
+            "course": "/api/v1/courses/{slug}",
+            "lesson": "/api/v1/lessons/{course}/{module}/{lesson}",
+            "certificate_verification": "/api/v1/certificates/{uuid}/verify",
+            "my_progress": "/api/v1/me/progress (authenticated)",
         },
     })
 

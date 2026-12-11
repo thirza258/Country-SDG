@@ -1,0 +1,90 @@
+title: Final assessment
+description: Ten questions covering the whole course. You need 70% to pass and earn a certificate.
+passing_score: 70
+questions:
+  - text: "The SDG Index is best described as…"
+    type: mcq
+    options:
+      - "an official United Nations ranking"
+      - "a composite 0-100 summary of distance to the SDG targets"
+      - "a count of completed official targets"
+      - "a measure of government spending"
+    answer: 1
+    explanation: "It is an independent composite produced by SDSN, not an official UN ranking or a count of targets."
+  - text: "Who produces the SDG Index used on this site?"
+    type: mcq
+    options:
+      - "The United Nations Statistics Division"
+      - "The World Bank"
+      - "The Sustainable Development Solutions Network (SDSN)"
+      - "The World Health Organization"
+    answer: 2
+    explanation: "The index is produced by SDSN. The UN, World Bank and WHO supply other indicators on the site."
+  - text: "A country has no published score for a goal. The site shows it as…"
+    type: mcq
+    options:
+      - "zero"
+      - "the regional average"
+      - "not assessed, because missing is not zero"
+      - "the world score"
+    answer: 2
+    explanation: "Missing observations are omitted or marked not assessed. They are never filled with zero or another country's value."
+  - text: "A goal score is…"
+    type: mcq
+    options:
+      - "a single official indicator"
+      - "a composite of several indicators"
+      - "the country's rank"
+      - "the 2030 target"
+    answer: 1
+    explanation: "Each goal score combines several indicators selected for that goal."
+  - text: "Which of these is a source used by the platform?"
+    type: mcq
+    options:
+      - "SDSN SDG Index"
+      - "World Bank WDI"
+      - "WHO"
+      - "All of the above"
+    answer: 3
+    explanation: "All three are registered sources. The source registry lists them with their licences and limitations."
+  - text: "Which set makes a quoted figure traceable?"
+    type: mcq
+    options:
+      - "Indicator, source, year, unit and direction"
+      - "A colour and a font"
+      - "A screenshot and a headline"
+      - "A rank and an opinion"
+    answer: 0
+    explanation: "Traceability requires the indicator, source, observation year, and unit and direction."
+  - text: "A high goal score proves that a specific policy caused the result."
+    type: truefalse
+    options: ["True", "False"]
+    answer: 1
+    explanation: "The index is descriptive. Causal claims need a different kind of evidence."
+  - text: "How does the public API represent a missing observation?"
+    type: mcq
+    options:
+      - "As zero"
+      - "As null in every field"
+      - "It omits the observation"
+      - "As the previous year's value"
+    answer: 2
+    explanation: "Missing observations are omitted; the API does not substitute zero."
+  - text: "Country A moves from 40 to 50 and Country B from 80 to 90. Which statement is safest?"
+    type: mcq
+    options:
+      - "A improved twice as much"
+      - "Both gained ten points, but their starting points differ"
+      - "B failed to improve"
+      - "The changes prove which policy worked"
+    answer: 1
+    explanation: "Both gained ten index points. Their different starting points affect how the gain should be interpreted."
+  - text: "Before comparing two countries on an indicator, you should check…"
+    type: mcq
+    options:
+      - "Only the country names"
+      - "The year, definition, unit and coverage of both values"
+      - "Which country has the nicer flag"
+      - "The number of decimal places only"
+    answer: 1
+    explanation: "Comparable values need a compatible year, definition, unit and coverage. Otherwise the comparison may be misleading."

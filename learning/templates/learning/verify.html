@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load learning_i18n %}
+
+{% block title %}{% t "Certificate verification" %} &mdash; Country-SDG{% endblock %}
+{% block description %}{% t "Certificate verification" %} for Country-SDG courses.{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <section class="panel" style="max-width:44rem;margin:2rem auto">
+    <div class="panel-head">
+      <p class="eyebrow">{% t "Certificate verification" %}</p>
+      <h1>{% t "Verify a certificate" %}</h1>
+    </div>
+
+    {% if rate_limited %}
+    <p>{% t "Too many requests. Try again shortly." %}</p>
+    {% elif certificate and valid %}
+    <p class="verify-status is-valid">✓ {% t "Valid certificate" %}</p>
+    <p>{% t "This certificate is valid." %}</p>
+    <dl class="prose">
+      <dt>{% t "Issued to" %}</dt>
+      <dd>{{ certificate.learner_name }}</dd>
+      <dt>{% t "Course" %}</dt>
+      <dd>{{ certificate.course_title }}</dd>
+      <dt>{% t "Issued on" %}</dt>
+      <dd>{{ certificate.issued_at|date:"j F Y" }}</dd>
+      <dt>{% t "Verification code" %}</dt>
+      <dd class="certificate-code">{{ certificate.uuid }}</dd>
+    </dl>
+    {% else %}
+    <p class="verify-status is-invalid">✕ {% t "Certificate not found" %}</p>
+    <p>{% t "This certificate could not be verified." %}</p>
+    {% if code %}<p class="certificate-code">{{ code }}</p>{% endif %}
+    {% endif %}
+
+    <p style="margin-top:1.2rem"><a href="{% url 'learning:catalog' %}">&larr; {% t "Back to catalog" %}</a></p>
+  </section>
+</div>
+{% endblock %}

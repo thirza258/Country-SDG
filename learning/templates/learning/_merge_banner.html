@@ -1,0 +1,10 @@
+{% load learning_i18n %}
+{% if user.is_authenticated %}
+<div class="merge-banner" id="merge-progress-banner" data-merge-url="{% url 'learning:merge_progress' %}">
+  <p style="margin:0">{% t "We found progress saved on this device. Merge it into your account?" %}</p>
+  <span class="lesson-actions">
+    <button type="button" id="merge-progress-button">{% t "Merge progress" %}</button>
+    <button type="button" class="secondary" id="dismiss-merge-button">{% t "Not now" %}</button>
+  </span>
+</div>
+{% endif %}

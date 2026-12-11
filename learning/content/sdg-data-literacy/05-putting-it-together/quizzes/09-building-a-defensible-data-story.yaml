@@ -1,0 +1,21 @@
+title: Knowledge check
+passing_score: 70
+questions:
+  - text: "A composite score and a single indicator point in different directions. What is the best response?"
+    type: mcq
+    options:
+      - "Hide the indicator"
+      - "Treat the divergence as a finding and explain why the measures differ"
+      - "Average the two numbers"
+      - "Use whichever number is higher"
+    answer: 1
+    explanation: "Divergence between a composite and a component can be informative. Report it and explain the difference rather than suppressing it."
+  - text: "Which sentence is the most defensible?"
+    type: mcq
+    options:
+      - "The country failed because its score was low."
+      - "The country's 2022 index score was below its regional average, although one component indicator improved."
+      - "The country is the worst in the world."
+      - "The score proves the policy did not work."
+    answer: 1
+    explanation: "The defensible sentence names the measure, the year, the comparison and a nuance. The others overreach or make causal claims the data cannot support."

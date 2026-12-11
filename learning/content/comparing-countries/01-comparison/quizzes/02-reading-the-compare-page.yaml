@@ -1,0 +1,17 @@
+title: Knowledge check
+passing_score: 70
+questions:
+  - text: "What does a radar chart show best?"
+    type: mcq
+    options:
+      - "Exact values to two decimal places"
+      - "The shape of strengths and weaknesses across goals"
+      - "The statistical significance of a difference"
+      - "The country's policy priorities"
+    answer: 1
+    explanation: "A radar chart is useful for shape and pattern. Exact values are easier to read in the table."
+  - text: "A country at the 70th percentile is necessarily close to the 2030 target."
+    type: truefalse
+    options: ["True", "False"]
+    answer: 1
+    explanation: "A percentile describes position in a distribution, not distance to a target."

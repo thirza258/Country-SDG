@@ -1,0 +1,12 @@
+title: Knowledge check
+passing_score: 70
+questions:
+  - text: "Country A moves from 40 to 50; Country B moves from 80 to 90. Which statement is safest?"
+    type: mcq
+    options:
+      - "A improved twice as much as B"
+      - "Both gained ten index points, but their starting points differ"
+      - "B is failing because it gained fewer percentage points"
+      - "The two changes prove which policy worked"
+    answer: 1
+    explanation: "Both gained ten index points. Because they began at different points, the meaning of the gain is not identical, and the chart alone cannot identify a policy effect."

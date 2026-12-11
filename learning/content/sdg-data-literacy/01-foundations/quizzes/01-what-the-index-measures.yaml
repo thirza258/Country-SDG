@@ -1,0 +1,17 @@
+title: Knowledge check
+passing_score: 70
+questions:
+  - text: "An SDG Index score of 75 means that a country…"
+    type: mcq
+    options:
+      - "has covered about three quarters of the distance to the 2030 targets as measured by the index"
+      - "has a GDP per capita of 75,000 dollars"
+      - "has completed 75 of the 169 official targets"
+      - "is ranked 75th in the world"
+    answer: 0
+    explanation: "The index normalises and combines many indicators into a 0-100 distance-to-target scale. It is not a count of completed targets, a rank, or a monetary value."
+  - text: "The SDG Index is an official United Nations score."
+    type: truefalse
+    options: ["True", "False"]
+    answer: 1
+    explanation: "The UN agreed the goals and targets. The SDG Index is produced independently by the Sustainable Development Solutions Network (SDSN)."

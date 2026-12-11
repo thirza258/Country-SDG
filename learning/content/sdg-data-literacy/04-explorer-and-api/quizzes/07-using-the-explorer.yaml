@@ -1,0 +1,12 @@
+title: Knowledge check
+passing_score: 70
+questions:
+  - text: "What should you check before comparing two explorer values?"
+    type: mcq
+    options:
+      - "Only the country names"
+      - "The unit, year, definition and observation status"
+      - "Whether the colours match"
+      - "The number of decimal places"
+    answer: 1
+    explanation: "Comparable values need the same unit, a compatible year and definition, and an awareness of whether either value is estimated."

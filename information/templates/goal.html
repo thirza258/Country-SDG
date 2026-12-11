@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static learning_i18n %}
 
 {% block title %}SDG {{ detail.goal.number }}: {{ detail.goal.title }} &mdash; every country ranked{% endblock %}
 {% block description %}{{ detail.goal.description }} Scores for {{ detail.assessed }} countries, with the world trend since 2000.{% endblock %}
@@ -51,6 +51,24 @@
   </div>
   {% endif %}
 </section>
+
+{% if related_lessons %}
+<section class="wrap panel learning-related">
+  <div class="panel-head">
+    <h2>{% t "Related lesson" %}</h2>
+    <p class="muted">Original lessons that use Goal {{ detail.goal.number }} data.</p>
+  </div>
+  <div class="lesson-card-grid">
+    {% for lesson in related_lessons %}
+    <a class="lesson-card" href="{% url 'learning:lesson' lesson.module.course.slug lesson.module.slug lesson.slug %}">
+      <span class="eyebrow">{{ lesson.module.course.localized_title }}</span>
+      <strong>{{ lesson.localized_title }}</strong>
+      <span class="muted small">{{ lesson.minutes }} {% t "min" %} &middot; {% t "Goal" %} {{ detail.goal.number }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 
 <section class="wrap two-col">
   <article class="panel">

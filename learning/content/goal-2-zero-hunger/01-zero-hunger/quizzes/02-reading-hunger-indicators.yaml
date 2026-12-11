@@ -1,0 +1,17 @@
+title: Knowledge check
+passing_score: 70
+questions:
+  - text: "Which detail is essential before comparing two hunger indicators?"
+    type: mcq
+    options:
+      - "The colour of the chart"
+      - "The unit, direction, year and source"
+      - "The country's flag"
+      - "The number of decimal places"
+    answer: 1
+    explanation: "Units and directions differ across hunger measures. The year and source determine whether the values are comparable."
+  - text: "A missing survey year means hunger was zero that year."
+    type: truefalse
+    options: ["True", "False"]
+    answer: 1
+    explanation: "A missing survey year means no observation for that year, not zero hunger."

@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% load static learning_i18n %}
+
+{% block title %}{{ course.localized_title }} &mdash; Country-SDG{% endblock %}
+{% block description %}{{ course.localized_description|truncatewords:30 }}{% endblock %}
+
+{% block content %}
+<section class="learning-hero">
+  <div class="wrap">
+    <p class="eyebrow"><a href="{% url 'learning:catalog' %}">{% t "Courses" %}</a></p>
+    <h1>{{ course.localized_title }}</h1>
+    <p class="lede">{{ course.localized_description }}</p>
+    <div class="learning-stats">
+      <span class="badge">{{ summary.total }} {% t "lessons" %}</span>
+      <span class="badge">{{ outline.total_minutes }} {% t "min" %}</span>
+      <span class="badge">{% t course.get_level_display %}</span>
+      {% if course.goal %}
+      <a class="badge" href="{% url 'goal' course.goal.number %}" style="color: {{ course.goal.color }}">
+        {% t "Goal" %} {{ course.goal.number }} &middot; {{ course.goal.title }}
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  {% include "learning/_merge_banner.html" %}
+
+  <div class="lesson-layout">
+    <section class="lesson-main">
+      <article class="panel">
+        <div class="panel-head">
+          <h2>{% t "Course outline" %}</h2>
+          <p class="muted">
+            {% if summary.is_complete %}{% t "You have completed this course." %}{% else %}
+            {{ summary.completed }} {% t "of" %} {{ summary.total }} {% t "lessons" %}.
+            {% endif %}
+          </p>
+        </div>
+        <ol class="outline-list" style="list-style:none;padding:0">
+          {% for module_row in outline.modules %}
+          <li>
+            <p class="eyebrow" style="margin:0.9rem 0 0.15rem">
+              {{ forloop.counter }}. {{ module_row.module.localized_title }}
+            </p>
+            <ul class="outline-list">
+              {% for item in module_row.lessons %}
+              <li>
+                <a href="{% url 'learning:lesson' course.slug module_row.module.slug item.lesson.slug %}"
+                   data-anon-lesson
+                   data-course-slug="{{ course.slug }}"
+                   data-module-slug="{{ module_row.module.slug }}"
+                   data-lesson-slug="{{ item.lesson.slug }}">
+                  {% if item.completed %}<span class="tick" aria-hidden="true">✓</span><span class="visually-hidden">{% t "Completed" %}</span>{% endif %}
+                  <span class="tick" data-anon-tick hidden aria-hidden="true">✓</span>
+                  <span>{{ item.lesson.localized_title }}</span>
+                  <span class="muted small" style="margin-left:auto">{{ item.lesson.minutes }} {% t "min" %}</span>
+                </a>
+              </li>
+              {% endfor %}
+            </ul>
+          </li>
+          {% endfor %}
+        </ol>
+      </article>
+    </section>
+
+    <aside class="lesson-sidebar">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>{% t "Course progress" %}</h2>
+        </div>
+        {% if user.is_authenticated %}
+        <div class="progress">
+          <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ summary.percent }}" aria-label="{% t 'Progress' %}"><span style="width: {{ summary.percent }}%"></span></div>
+          <div class="progress-label">
+            <span>{% if summary.is_complete %}{% t "Completed" %}{% else %}{{ summary.percent }}%{% endif %}</span>
+            <span>{{ summary.completed }}/{{ summary.total }}</span>
+          </div>
+        </div>
+        {% else %}
+        <div class="progress" data-anon-course-progress data-course-slug="{{ course.slug }}" data-lesson-count="{{ outline.lessons|length }}">
+          <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="{% t 'Progress' %}"><span></span></div>
+          <div class="progress-label"><span></span><span></span></div>
+        </div>
+        <p class="muted small">{% t "Your progress is saved in this browser." %}</p>
+        {% endif %}
+
+        {% if continue_url %}
+        <p style="margin-top:1rem">
+          <a class="button" href="{{ continue_url }}" data-anon-continue>
+            {% if summary.completed %}{% t "Continue course" %}{% else %}{% t "Start course" %}{% endif %}
+          </a>
+        </p>
+        {% endif %}
+      </div>
+
+      {% if final_quiz %}
+      <div class="panel">
+        <div class="panel-head">
+          <h2>{% t "Final assessment" %}</h2>
+        </div>
+        {% if user.is_authenticated %}
+          {% if summary.is_complete %}
+          <p class="muted small">{% t "You have completed this course." %}</p>
+          {% elif summary.final_unlocked %}
+          <p class="muted small">{% t "All lessons complete. You can take the final assessment." %}</p>
+          <a class="button" href="{% url 'learning:assessment' course.slug %}">{% t "Take the final assessment" %}</a>
+          {% else %}
+          <p class="muted small">{% t "You need to complete all lessons before taking the final assessment." %}</p>
+          {% endif %}
+          {% if summary.final_score is not None %}
+          <p class="small">
+            {% t "Score" %}: <strong>{{ summary.final_score }}%</strong>
+            {% if summary.final_passed %}&middot; <span class="up">{% t "Passed" %}</span>{% else %}&middot; <span class="down">{% t "Not passed" %}</span>{% endif %}
+          </p>
+          {% endif %}
+        {% else %}
+          <p class="muted small">{% t "Final assessment unlocked when all lessons are complete." %}</p>
+          <a class="button secondary" href="{% url 'learning:assessment' course.slug %}" id="anon-final-link" data-course-slug="{{ course.slug }}" hidden>{% t "Take the final assessment" %}</a>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% if summary.certificate %}
+      <div class="panel">
+        <div class="panel-head"><h2>{% t "Certificate" %}</h2></div>
+        <p class="small">{% t "Issued on" %} {{ summary.certificate.issued_at|date:"j F Y" }}</p>
+        <p class="certificate-code">{{ summary.certificate.uuid }}</p>
+        <p class="lesson-actions">
+          <a class="button" href="{% url 'learning:certificate_download' summary.certificate.uuid %}">{% t "Download certificate" %}</a>
+          <a class="button secondary" href="{% url 'learning:certificate_verify' summary.certificate.uuid %}">{% t "Verify a certificate" %}</a>
+        </p>
+      </div>
+      {% endif %}
+
+      {% if not user.is_authenticated %}
+      <div class="panel">
+        <div class="panel-head"><h2>{% t "Sign in" %}</h2></div>
+        <p class="muted small">{% t "Sign in to save progress and earn a certificate." %}</p>
+        <p class="lesson-actions">
+          <a class="button" href="{% url 'learning:signin' %}?next={{ request.path|urlencode }}">{% t "Sign in" %}</a>
+          <a class="button secondary" href="{% url 'learning:signup' %}?next={{ request.path|urlencode }}">{% t "Create account" %}</a>
+        </p>
+      </div>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+
+<script type="application/ld+json">{{ course_jsonld|safe }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'learning/learning.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% load learning_i18n %}
+<div class="quiz-result {% if result.passed %}is-pass{% else %}is-fail{% endif %}" role="status" aria-live="polite">
+  <p class="quiz-score">{{ result.score }}%</p>
+  <p>
+    {% t "Score" %}: {{ result.correct }} / {{ result.total }}
+    &middot; {% t "Pass mark" %}: {{ result.passing_score }}%
+    &middot;
+    {% if result.passed %}<strong class="up">{% t "Passed" %}</strong>
+    {% else %}<strong class="down">{% t "Not passed" %}</strong>{% endif %}
+    &middot; {{ result.unanswered }} {% t "unanswered" %}
+  </p>
+  {% for item in result.results %}
+  <div class="result-item">
+    <div class="result-line">
+      <strong>{{ forloop.counter }}. {{ item.question.text }}</strong>
+      {% if item.correct %}
+      <span class="badge is-complete">{% t "Correct" %}</span>
+      {% elif item.submitted is None %}
+      <span class="badge">{% t "unanswered" %}</span>
+      {% else %}
+      <span class="badge is-draft">{% t "Incorrect" %}</span>
+      {% endif %}
+    </div>
+    <p class="small" style="margin:0.35rem 0 0">
+      {% t "Your answer" %}: {{ item.submitted_text|default:"—" }}
+      {% if not item.correct %}<br />{% t "Correct answer" %}: {{ item.correct_text }}{% endif %}
+    </p>
+    {% if item.explanation %}
+    <p class="explanation"><strong>{% t "Explanation" %}:</strong> {{ item.explanation }}</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+  <p style="margin-top:0.9rem">
+    <a class="button secondary" href="{{ request.path }}">{% t "Try again" %}</a>
+  </p>
+</div>
