@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load portal %}
+
+{% block title %}{{ country.name }} — research and official sources — Country-SDG{% endblock %}
+{% block description %}Official country data portals and research publications for {{ country.name }}, with issuing organisation, document type and source links.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="crumbs"><a href="{% url 'countries_index' %}">Countries</a> <span>/</span> <a href="{% url 'country' country.name %}">{{ country.name }}</a> <span>/</span> Research &amp; sources</p>
+  <h1>{{ country.name }}: research and official sources</h1>
+  <p class="lede">Curated links to the publishers of national statistics and development reports. Summaries describe the publisher's scope; the original document remains authoritative.</p>
+  {% include "intelligence/_country_tabs.html" %}
+</section>
+
+<section class="wrap section">
+  <div class="panel-grid two">
+    <article class="panel">
+      <div class="panel-head">
+        <h2>Official country portals</h2>
+        <p class="muted">These are directories, not AI summaries of reports we have not read.</p>
+      </div>
+      <div class="search-groups">
+        {% for document in documents %}
+        <div class="search-result">
+          <span class="type">{{ document.document_type }}</span>
+          <a href="{{ document.url }}" target="_blank" rel="noopener noreferrer">{{ document.title }} ↗</a>
+          <span class="sub">{{ document.organization }}{% if document.publication_date %} · {{ document.publication_date }}{% endif %}</span>
+          {% if document.summary %}<span class="meta">{{ document.summary }}</span>{% endif %}
+        </div>
+        {% empty %}
+        <div class="empty-state">No country portal is registered yet.</div>
+        {% endfor %}
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head">
+        <h2>Ask about {{ country.name }}</h2>
+        <p class="muted">The research assistant retrieves stored observations and cites them. It does not search the web.</p>
+      </div>
+      <form action="{% url 'assistant' %}" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="country" value="{{ country.name }}" />
+        <label class="visually-hidden" for="research-question">Question</label>
+        <textarea id="research-question" name="question" rows="4" style="width:100%;font:inherit;padding:0.6rem;border:1px solid var(--border-strong);border-radius:8px" placeholder="Why is {{ country.name }}'s progress on Goal 3 uneven?"></textarea>
+        <p class="mt-1"><button type="submit">Ask with evidence</button> <a class="button secondary" href="{% url 'assistant' %}">Open the assistant</a></p>
+      </form>
+      <h3 class="subhead">Try one of these</h3>
+      <ul class="plain small">
+        <li>What are the biggest development challenges facing {{ country.name }}?</li>
+        <li>Which indicators have the largest data gaps for {{ country.name }}?</li>
+        <li>How does {{ country.name }} compare with its region on health and education?</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<section class="wrap panel">
+  <div class="panel-head">
+    <h2>Recent coverage</h2>
+    <p class="muted">News items appear only when the optional news integration has already cached them. This page never calls a third-party API during a render.</p>
+  </div>
+  {% if news %}
+  <div class="news-grid">
+    {% for item in news %}
+    <a class="news-card" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">
+      <div><h3>{{ item.title }}</h3>{% if item.description %}<p>{{ item.description|truncatewords:24 }}</p>{% endif %}<p class="news-meta">{{ item.source }}{% if item.published %} · {{ item.published }}{% endif %}</p></div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">No cached headlines for {{ country.name }}. The <a href="{% url 'country' country.name %}">SDG profile</a> contains the optional asynchronous news panel.</p>
+  {% endif %}
+</section>
+
+<section class="wrap panel">
+  <div class="panel-head">
+    <h2>Global research library</h2>
+    <p class="muted">Flagship reports from the organisations that publish the underlying data.</p>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th scope="col">Document</th><th scope="col">Organisation</th><th scope="col">Type</th><th scope="col">Date</th></tr></thead>
+      <tbody>
+        {% for document in global_documents %}
+        <tr>
+          <th scope="row"><a href="{{ document.url }}" target="_blank" rel="noopener noreferrer">{{ document.title }} ↗</a><br /><span class="muted small">{{ document.summary|truncatewords:22 }}</span></th>
+          <td>{{ document.organization }}</td>
+          <td>{{ document.document_type }}</td>
+          <td>{{ document.publication_date|default:"Current edition" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4"><div class="empty-state">No global documents are registered.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note"><a href="{% url 'documents' %}">Browse the full research library →</a></p>
+</section>
+{% endblock %}

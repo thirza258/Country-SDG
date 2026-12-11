@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Search: {{ query }} — Country-SDG{% endblock %}
+{% block description %}Search across countries, SDG goals, targets, indicators, regions, income groups, data sources and research documents.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="eyebrow">Search and discovery</p>
+  <h1>Results for “{{ query }}”</h1>
+  <p class="lede">{{ results.total }} matching record{{ results.total|pluralize }} across the platform.</p>
+  <form class="filter-bar" method="get" action="{% url 'search' %}" style="margin-top:0.6rem">
+    <label class="grow">Search again
+      <input type="search" name="q" value="{{ query }}" placeholder="Country, goal, target, indicator, source or report" />
+    </label>
+    <button type="submit">Search</button>
+  </form>
+</section>
+
+<section class="wrap">
+  {% if results.groups %}
+  <div class="search-groups">
+    {% for title, rows in results.groups %}
+    <article class="panel">
+      <div class="panel-head"><h2>{{ title }}</h2></div>
+      {% for row in rows %}
+      <div class="search-result">
+        <span class="type">{{ row.type }}</span>
+        <a href="{{ row.url }}">{{ row.title }}</a>
+        {% if row.subtitle %}<span class="sub">{{ row.subtitle }}</span>{% endif %}
+        {% if row.meta %}<span class="meta">{{ row.meta }}</span>{% endif %}
+      </div>
+      {% endfor %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="panel">
+    <h2>No exact matches</h2>
+    <p class="muted">Try a country name, an SDG goal number, a target code such as 6.1, an indicator code such as 3.1.1, or a topic such as poverty or renewable energy.</p>
+    {% if suggestions %}
+    <h3 class="subhead">Did you mean</h3>
+    <div class="pill-row">{% for suggestion in suggestions %}<a class="pill" href="?q={{ suggestion|urlencode }}">{{ suggestion }}</a>{% endfor %}</div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div class="panel">
+    <h2>Example searches</h2>
+    <div class="pill-row">
+      {% for label, url in popular %}<a class="pill" href="{{ url }}">{{ label }}</a>{% endfor %}
+    </div>
+    <p class="source-note">Search covers countries, goals, targets, indicators, regions, income groups, data sources and the research library. Country-only queries open the country profile directly.</p>
+  </div>
+</section>
+{% endblock %}

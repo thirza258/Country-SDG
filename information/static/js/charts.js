@@ -83,9 +83,9 @@ window.SDGCharts = (function () {
     if (config.autoScale) {
       yMin = Math.min.apply(null, values);
       yMax = Math.max.apply(null, values);
-      const pad = Math.max((yMax - yMin) * 0.12, 2);
-      yMin = Math.max(0, Math.floor(yMin - pad));
-      yMax = Math.min(100, Math.ceil(yMax + pad));
+      const pad = Math.max((yMax - yMin) * 0.12, 1);
+      yMin = Math.floor(yMin - pad);
+      yMax = Math.ceil(yMax + pad);
     }
 
     const svg = el("svg", {

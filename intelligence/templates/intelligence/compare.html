@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% load static portal %}
+
+{% block title %}Compare countries — Country-SDG{% endblock %}
+{% block description %}Compare up to five countries across the SDG Index, all 17 goals, and economic, demographic, social, environmental and governance indicators.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="eyebrow">Comparison engine</p>
+  <h1>Compare countries</h1>
+  <p class="lede">Choose up to five countries and a dimension. Raw values keep their units; normalised views are platform calculations and are labelled as such.</p>
+</section>
+
+<section class="wrap">
+  <form class="filter-bar" method="get">
+    <label class="grow">Countries (Ctrl/Cmd-click to select up to five)
+      <select name="countries" multiple size="5" style="min-width:15rem">
+        {% for country in countries %}<option value="{{ country.iso3 }}"{% if country.iso3 in selected_iso3 %} selected{% endif %}>{{ country.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Dimension
+      <select name="dimension">
+        {% for key, label in dimensions %}<option value="{{ key }}"{% if data.dimension == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Reference year
+      <select name="year">
+        {% for year in year_range %}<option value="{{ year }}"{% if data.year == year %} selected{% endif %}>{{ year }}{% if year == 2023 %} (report snapshot){% endif %}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Normalisation
+      <select name="normalise">
+        {% for key, label in normalisations %}<option value="{{ key }}"{% if data.normalise == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    {% if data.series_indicators %}
+    <label>Time-series indicator
+      <select name="series_indicator">
+        {% for indicator in data.series_indicators %}<option value="{{ indicator.code }}"{% if data.time_series.indicator.code == indicator.code %} selected{% endif %}>{{ indicator.code }} — {{ indicator.name|truncatewords:6 }}</option>{% endfor %}
+      </select>
+    </label>
+    {% endif %}
+    <button type="submit">Compare</button>
+  </form>
+
+  {% if data.countries|length < 2 %}
+  <div class="warning-box">Select at least two valid countries to build a comparison.</div>
+  {% endif %}
+  <p class="muted small">{{ data.normalisation_note }}</p>
+</section>
+
+{% if data.countries|length >= 2 %}
+<section class="wrap section panel-grid two">
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Development profile</h2>
+      <p class="muted">Radar values are 0–100. For SDG dimensions they are published scores; for theme indicators they are percentile positions among all countries with data.</p>
+    </div>
+    <div class="radar-wrap" data-radar></div>
+  </article>
+  <article class="panel">
+    <div class="panel-head">
+      <h2>{{ data.time_series.label|default:"Time series" }}</h2>
+      <p class="muted">Historical values up to {{ data.year }}. Only observed points are plotted.</p>
+    </div>
+    <figure class="chart" data-chart="compare-trend" data-height="300"></figure>
+  </article>
+</section>
+
+<section class="wrap section panel">
+  <div class="panel-head">
+    <h2>{{ data.dimension_label }}, {{ data.year }}</h2>
+    <p class="muted">
+      {% if data.normalise == "raw" %}Raw published values; units remain visible.{% else %}Normalised view: {{ data.normalise }}. This is a platform calculation, not an official score.{% endif %}
+    </p>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th scope="col">Measure</th>{% for country in data.countries %}<th class="num" scope="col">{{ country.name }}</th>{% endfor %}<th scope="col">Unit</th></tr>
+      </thead>
+      <tbody>
+        {% for row in data.rows %}
+        <tr>
+          <th scope="row">{{ row.label }}{% if row.url %} <a href="{{ row.url }}" aria-label="Open measure">→</a>{% endif %}</th>
+          {% for value in row.values %}
+          <td class="num">{{ value.display|display_number:2 }}{% if value.year %}<br /><span class="muted small">{{ value.year }}</span>{% endif %}</td>
+          {% endfor %}
+          <td class="small">{{ row.unit }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">A dash means no comparable observation for that country and year. It is not zero.</p>
+</section>
+
+<section class="wrap section panel">
+  <div class="panel-head"><h2>Regional context</h2><p class="muted">Global rank from the 2023 report; regional membership from the current World Bank classification.</p></div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th scope="col">Country</th><th scope="col">Region</th><th class="num" scope="col">Global rank, 2023</th></tr></thead>
+      <tbody>
+        {% for row in data.regions %}
+        <tr><th scope="row">{{ row.country.name }}</th><td>{{ row.region }}</td><td class="num">{{ row.region_rank|default:"—" }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<section class="wrap panel">
+  <h2>About comparison</h2>
+  <ul>
+    <li>Absolute CO₂ emissions and per-capita emissions answer different questions. This engine never silently converts one into the other.</li>
+    <li>A percentile or min–max value describes position, not target progress.</li>
+    <li>Different frameworks (SDSN index, UN SDG indicators, World Bank WDI, governance indices) use different methods and are not interchangeable.</li>
+    <li><a href="{% url 'methodology' %}">Methodology</a> · <a href="{% url 'explorer' %}">Data explorer</a></li>
+  </ul>
+</section>
+
+{{ data.radar|json_script:"radar-data" }}
+{{ data.time_series|json_script:"series-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/charts.js' %}"></script>
+<script>
+  (function () {
+    const palette = ["#0A97D9", "#DDA63A", "#4C9F38", "#C5192D", "#7B5EA7"];
+    const radarData = JSON.parse(document.getElementById("radar-data").textContent);
+    SDGPortalCharts.radar(document.querySelector("[data-radar]"), {
+      labels: radarData.labels.map(function (label) {
+        const match = String(label).match(/^Goal (\d+)/);
+        return match ? "G" + match[1] : label;
+      }),
+      series: radarData.series.map(function (series, index) {
+        return { label: series.label, values: series.values, color: palette[index % palette.length] };
+      }),
+      max: 100,
+      ariaLabel: "Country development profile radar chart"
+    });
+    const seriesData = JSON.parse(document.getElementById("series-data").textContent);
+    if (seriesData && seriesData.series) {
+      SDGCharts.lineChart(document.querySelector('[data-chart="compare-trend"]'), {
+        series: seriesData.series.map(function (series, index) {
+          return { label: series.label, color: palette[index % palette.length], points: series.points };
+        }),
+        autoScale: true,
+        yLabel: seriesData.unit,
+        ariaLabel: "Country comparison time series"
+      });
+    }
+  })();
+</script>
+{% endblock %}

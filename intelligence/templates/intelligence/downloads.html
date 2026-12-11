@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load portal %}
+
+{% block title %}Downloads and API — Country-SDG{% endblock %}
+{% block description %}Download the bundled reference and observation snapshots, filter data in the explorer, or use the documented public API.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="eyebrow">Downloads &amp; developers</p>
+  <h1>Take the data with you</h1>
+  <p class="lede">Every export keeps sources, units, years and observation status. The public API is read-only, paginated, CORS-enabled and rate-limited.</p>
+</section>
+
+<section class="wrap section">
+  <div class="panel-grid two">
+    <article class="panel">
+      <div class="panel-head"><h2>Bundled snapshots</h2><p class="muted">The same reproducible files loaded into the serving database.</p></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th scope="col">File</th><th class="num" scope="col">Size</th><th scope="col">Modified</th><th scope="col"></th></tr></thead>
+          <tbody>
+            {% for file in files %}
+            <tr><th scope="row" class="mono">{{ file.name }}</th><td class="num">{{ file.size|filesizeformat }}</td><td>{{ file.modified|date:"Y-m-d H:i" }}</td><td><a href="{% url 'download_snapshot' file.name %}">Download</a></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="source-note">Reference snapshots carry their generation metadata. Observation snapshots retain source keys and status columns; they are stored gzip-compressed and served decompressed as CSV. Read the licence for each source before redistribution.</p>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head"><h2>Public API v1</h2><p class="muted">JSON, no authentication for reads, {{ counts.indicators }} indicators catalogued.</p></div>
+      <p>Base URL: <code>/api/v1/</code></p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th scope="col">Endpoint</th><th scope="col">Purpose</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" class="mono"><a href="/api/v1/countries/?page_size=5">/api/v1/countries/</a></th><td>Country list</td></tr>
+            <tr><th scope="row" class="mono"><a href="/api/v1/countries/IDN/">/api/v1/countries/{iso3}/</a></th><td>Country profile metadata</td></tr>
+            <tr><th scope="row" class="mono"><a href="/api/v1/goals/">/api/v1/goals/</a></th><td>SDG goals</td></tr>
+            <tr><th scope="row" class="mono"><a href="/api/v1/indicators/?page_size=5">/api/v1/indicators/</a></th><td>Indicator registry</td></tr>
+            <tr><th scope="row" class="mono"><a href="/api/v1/indicators/3.1.1/observations/?country=IDN">/api/v1/indicators/{code}/observations/</a></th><td>Observation rows with provenance</td></tr>
+            <tr><th scope="row" class="mono"><a href="/api/v1/comparisons/?countries=IDN,MYS&dimension=sdg">/api/v1/comparisons/</a></th><td>Comparison engine</td></tr>
+            <tr><th scope="row" class="mono"><a href="/api/v1/data-quality/">/api/v1/data-quality/</a></th><td>Coverage and status</td></tr>
+            <tr><th scope="row" class="mono"><a href="/api/v1/forecasts/?indicator=3.1.1&country=IDN">/api/v1/forecasts/</a></th><td>Projections and scenarios</td></tr>
+            <tr><th scope="row" class="mono"><a href="/api/v1/search/?q=Indonesia+poverty">/api/v1/search/</a></th><td>Multi-entity search</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-1"><a class="button secondary" href="/api/v1/">Full API documentation</a> <a class="button secondary" href="{% url 'explorer' %}">Filter in the explorer</a></p>
+      <p class="source-note">Rate limit: 120 requests per minute per IP; the assistant is limited separately. Pagination uses <code>page</code> and <code>page_size</code> (maximum 500).</p>
+    </article>
+  </div>
+</section>
+
+<section class="wrap panel">
+  <h2>Export formats</h2>
+  <div class="pill-row">
+    <span class="pill">CSV (UTF-8 BOM for spreadsheet compatibility)</span>
+    <span class="pill">Excel .xlsx</span>
+    <span class="pill">JSON</span>
+    <span class="pill">PDF report</span>
+  </div>
+  <p class="source-note">The <a href="{% url 'explorer' %}">data explorer</a> can export any filtered result. Reports have their own export buttons. Every export includes the observation status; missing is absent, never zero.</p>
+</section>
+{% endblock %}

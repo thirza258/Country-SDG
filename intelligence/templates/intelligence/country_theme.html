@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% load static portal %}
+
+{% block title %}{{ country.name }} — {{ theme.label }} — Country-SDG{% endblock %}
+{% block description %}{{ country.name }} {{ theme.label|lower }} profile: latest observations, trends, units, sources and data coverage.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="crumbs"><a href="{% url 'countries_index' %}">Countries</a> <span>/</span> <a href="{% url 'country' country.name %}">{{ country.name }}</a> <span>/</span> {{ theme.label }}</p>
+  <div class="profile-hero">
+    <div class="flex-between">
+      <div>
+        <h1><span class="profile-flag" aria-hidden="true">{{ country.flag_emoji }}</span> {{ country.name }}</h1>
+        <p class="muted">{{ country.official_name }}{% if country.official_name and country.official_name != country.name %} · {% endif %}{{ country.iso3 }} / {{ country.iso2 }}{% if country.capital %} · Capital {{ country.capital }}{% endif %}</p>
+      </div>
+      <div class="pill-row">
+        <span class="badge">{{ theme.with_data }} / {{ theme.total }} indicators with data</span>
+        {% if theme.latest_year %}<span class="badge">Latest {{ theme.latest_year }}</span>{% endif %}
+      </div>
+    </div>
+    <dl class="profile-facts">
+      <div><dt>Region</dt><dd>{{ country.region|default:"Not catalogued" }}{% if country.subregion %}<br /><span class="muted small">{{ country.subregion }}</span>{% endif %}</dd></div>
+      <div><dt>Income group</dt><dd>{{ country.income_group|default:"Not catalogued" }}{% if country.income_group_year %}<br /><span class="muted small">classification year {{ country.income_group_year }}</span>{% endif %}</dd></div>
+      <div><dt>Population</dt><dd>{% if country.population %}{{ country.population|display_number:0 }}{% else %}Not catalogued{% endif %}{% if country.population_year %}<br /><span class="muted small">{{ country.population_year }}</span>{% endif %}</dd></div>
+      <div><dt>Land area</dt><dd>{% if country.area_km2 %}{{ country.area_km2|display_number:0 }} km²{% else %}Not catalogued{% endif %}</dd></div>
+      <div><dt>Population density</dt><dd>{% if country.population_density %}{{ country.population_density|display_number:1 }} / km²{% else %}—{% endif %}</dd></div>
+      <div><dt>Urban / rural</dt><dd>{% if country.urban_population_pct %}{{ country.urban_population_pct|display_number:1 }}% / {{ country.rural_population_pct|display_number:1 }}%{% else %}—{% endif %}</dd></div>
+      <div><dt>Languages</dt><dd>{{ country.languages|default:"Not catalogued" }}</dd></div>
+      <div><dt>Currency</dt><dd>{{ country.currency|default:"Not catalogued" }}</dd></div>
+      <div><dt>Coordinates</dt><dd>{{ profile.overview.coordinates }}</dd></div>
+      <div><dt>Latest data update</dt><dd>{{ profile.overview.latest_update|default:"No observation loaded" }}</dd></div>
+    </dl>
+  </div>
+  {% include "intelligence/_country_tabs.html" %}
+</section>
+
+{% if profile.brief %}
+<section class="wrap section panel">
+  <div class="panel-head">
+    <h2>Development summary</h2>
+    <p class="muted">Data-driven statements. Each one links to the page that supports it; none is an AI-generated claim.</p>
+  </div>
+  <div class="brief">
+    {% for item in profile.brief %}
+    <div class="brief-item">
+      <span class="brief-kind">{{ item.kind }}</span>
+      <div>
+        <a href="{{ item.url }}">{{ item.text }}</a>
+        <div class="brief-source">{{ item.source }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if structure %}
+<section class="wrap section panel">
+  <div class="panel-head">
+    <h2>{% if theme_key == "demographics" %}Age structure{% else %}Sector composition{% endif %}</h2>
+    <p class="muted">Latest comparable shares. The total is the sum of the reported components, not a national accounts residual.</p>
+  </div>
+  <div class="progress-bar" style="height:1.1rem" role="img" aria-label="Composition of {{ structure.total|display_number:1 }}">
+    {% for row in structure.rows %}<span style="width: {{ row.pct }}%; background: {% cycle '#0A97D9' '#DDA63A' '#4C9F38' %}" title="{{ row.label }}: {{ row.pct }}%"></span>{% endfor %}
+  </div>
+  <div class="legend-row">
+    {% for row in structure.rows %}<span><i style="background: {% cycle '#0A97D9' '#DDA63A' '#4C9F38' %}"></i>{{ row.label }} — {{ row.pct }}% ({{ row.year }})</span>{% endfor %}
+  </div>
+  {% if theme_key == "demographics" %}<p class="table-note">This release shows the three broad age bands published in WDI. A full five-year age-sex pyramid requires the UN World Population Prospects detailed tables, which are not bundled here.</p>{% endif %}
+  {% if population_projection %}
+  <p class="table-note">
+    Platform population projection to {{ population_projection.year }}: <strong>{{ population_projection.value|display_number:0 }}</strong> people
+    (latest observation {{ population_projection.latest.value|display_number:0 }} in {{ population_projection.latest.year }}).
+    This is a trend projection, not an official UN population projection.
+  </p>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="wrap section">
+  <div class="section-head">
+    <div>
+      <h2>{{ theme.label }}</h2>
+      <p class="muted">{{ theme.with_data }} of {{ theme.total }} indicators have a loaded observation; {{ theme.recent }} have one in the last five years. Missing values are not zeros.</p>
+    </div>
+    <div class="pill-row">
+      <span class="badge observed">{{ theme.coverage_pct }}% coverage</span>
+      <span class="badge">{{ theme.recent_pct }}% recent</span>
+    </div>
+  </div>
+
+  {% for group in theme.groups %}
+  <article class="panel">
+    <div class="panel-head">
+      <h3>{{ group.name }}</h3>
+    </div>
+    <div class="indicator-list">
+      {% for entry in group.indicators %}
+      <div class="indicator-row">
+        <div class="name">
+          <strong><a href="{{ entry.url }}">{{ entry.indicator.name }}</a></strong>
+          <span>{{ entry.indicator.code }} · {{ entry.indicator.framework }}{% if entry.indicator.direction != "neutral" %} · {{ entry.indicator.get_direction_display }}{% endif %}</span>
+        </div>
+        <div class="value">
+          {% if entry.latest %}
+            <strong>{{ entry.latest.value|display_number:2 }} <small>{{ entry.latest.unit }}</small></strong>
+            <span>{{ entry.latest.year }} · {{ entry.latest.status }}{% if entry.latest.is_estimated %} · estimate{% endif %}</span>
+          {% else %}
+            <strong>—</strong><span>No loaded observation</span>
+          {% endif %}
+        </div>
+        <div class="trend">
+          {% if entry.latest %}
+            <span class="badge {{ entry.trend_label|slugify }}">{{ entry.trend_label }}</span>
+            {% if entry.change is not None %}<span class="muted small">{{ entry.change|signed }} {{ entry.change_label }}</span>{% endif %}
+            {% if entry.points %}<figure class="sparkline" data-spark="{{ entry.indicator.code }}" data-color="#0A97D9" aria-label="{{ entry.indicator.name }} trend"></figure>{% endif %}
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </article>
+  {% empty %}
+  <div class="empty-state">No indicators are registered for this theme.</div>
+  {% endfor %}
+
+  <p class="source-note">
+    Observations retain their published units, years and estimation status. The SDG Index and goal scores are published SDSN composite indices; they are shown on the <a href="{% url 'country' country.name %}">SDG profile</a>, not mixed into these indicator series.
+  </p>
+</section>
+
+<section class="wrap panel">
+  <h2>About these numbers</h2>
+  <ul>
+    <li>A dash means no observation is loaded, not zero. Zero values are shown as 0.</li>
+    <li>Estimated and modelled values are labelled. They are not averaged with directly observed values.</li>
+    <li>Indicators from the World Bank, UN SDG database and SDSN report are separate measurement systems; their units and definitions differ.</li>
+    <li><a href="{% url 'methodology' %}">Read the methodology</a> · <a href="{% url 'country_section' country.name 'indicators' %}">See all indicators for {{ country.name }}</a></li>
+  </ul>
+</section>
+
+{{ chart_data|json_script:"chart-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/charts.js' %}"></script>
+<script>
+  (function () {
+    const data = JSON.parse(document.getElementById("chart-data").textContent);
+    document.querySelectorAll("[data-spark]").forEach(function (node) {
+      const key = node.getAttribute("data-spark");
+      SDGCharts.sparkline(node, data.sparklines[key], node.getAttribute("data-color") || "#0A97D9");
+    });
+  })();
+</script>
+{% endblock %}

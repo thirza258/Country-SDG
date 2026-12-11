@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load portal %}
+
+{% block title %}{{ country.name }} — 2030 progress — Country-SDG{% endblock %}
+{% block description %}2030 progress for {{ country.name }}: latest observations, reference targets, required and historical rates, and transparent projections.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="crumbs"><a href="{% url 'progress_2030' %}">2030 tracker</a> <span>/</span> {{ country.name }}</p>
+  <h1>{{ country.name }}: progress toward 2030</h1>
+  <p class="lede">Projections are platform calculations from the country's own series. They are not observations and not official UN targets.</p>
+  {% if sections %}{% include "intelligence/_country_tabs.html" %}{% endif %}
+</section>
+
+<section class="wrap">
+  <div class="stat-grid">
+    <div class="kpi"><span class="kpi-value">{{ summary.total }}</span><span class="kpi-label">Tracked indicators with a target</span></div>
+    <div class="kpi"><span class="kpi-value">{{ summary.achieved }}</span><span class="kpi-label">Already at target</span></div>
+    <div class="kpi"><span class="kpi-value">{{ summary.on_track }}</span><span class="kpi-label">Projected to reach</span></div>
+    <div class="kpi"><span class="kpi-value">{{ summary.off_track }}</span><span class="kpi-label">Projected to miss</span></div>
+    <div class="kpi"><span class="kpi-value">{{ summary.insufficient }}</span><span class="kpi-label">Insufficient data</span></div>
+    <div class="kpi"><span class="kpi-value">{{ summary.no_target }}</span><span class="kpi-label">No official numeric target</span></div>
+  </div>
+</section>
+
+<section class="wrap section panel">
+  <div class="panel-head">
+    <h2>Indicator progress</h2>
+    <p class="muted">Status uses a linear trend. Probability is shown only when uncertainty can be estimated; sparse series are marked insufficient.</p>
+  </div>
+  <div class="table-wrap" style="max-height:44rem;overflow:auto">
+    <table class="data-table">
+      <thead>
+        <tr><th scope="col">Indicator</th><th class="num" scope="col">Latest</th><th class="num" scope="col">Target</th><th class="num" scope="col">Required / year</th><th class="num" scope="col">Historical / year</th><th class="num" scope="col">2030 projection</th><th scope="col">Status</th><th class="num" scope="col">Probability</th></tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <th scope="row"><a href="{{ row.url }}">{{ row.indicator.code }} — {{ row.indicator.name|truncatewords:8 }}</a><br /><span class="muted small">{{ row.indicator.unit }}</span></th>
+          <td class="num">{{ row.latest.value|display_number:2 }}<br /><span class="muted small">{{ row.latest.year }}</span></td>
+          <td class="num">{{ row.target_value|display_number:2 }}<br /><span class="muted small">{{ row.target_year }}</span></td>
+          <td class="num">{{ row.oriented_required_rate|display_number:3 }}</td>
+          <td class="num">{{ row.oriented_historical_rate|display_number:3 }}</td>
+          <td class="num">{{ row.projected_value|display_number:2 }}</td>
+          <td><span class="badge {{ row.status }}">{{ row.status }}</span></td>
+          <td class="num">{{ row.probability|display_number:2 }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8"><div class="empty-state">No tracker indicator has enough observations for a comparison.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">
+    Required and historical rates are oriented so that positive means progress in the desired direction. For “lower is better”
+    indicators, a decline is positive progress. A blank probability means the model uncertainty could not be estimated reliably.
+  </p>
+</section>
+
+<section class="wrap panel">
+  <h2>Reference targets</h2>
+  <p class="small muted">A target value is shown only where the SDG target text defines a numeric threshold, or where a clearly labelled external benchmark is used. Platform parity or WHO guideline benchmarks are identified on the indicator page.</p>
+  <p><a href="{% url 'country' country.name %}">Back to the full country profile →</a> · <a href="{% url 'methodology' %}">Methodology →</a></p>
+</section>
+{% endblock %}

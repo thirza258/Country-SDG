@@ -19,6 +19,10 @@ from django.urls import include, path
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    # The intelligence app owns the expanded sections and the multi-entity
+    # search route.  Defining it first lets /search/ replace the legacy
+    # country-only search without changing the legacy country/goal pages.
+    path("", include("intelligence.urls")),
     path("", include("information.urls")),
 ]
 

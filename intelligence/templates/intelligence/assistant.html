@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Research assistant — Country-SDG{% endblock %}
+{% block description %}Ask source-grounded questions about countries, SDG goals and indicators. Answers cite retrieved observations and expose limitations.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="eyebrow">Research assistant</p>
+  <h1>Ask the development data</h1>
+  <p class="lede">The assistant retrieves country, goal and indicator records before answering. It does not search the open web or generate unsupported statistics.</p>
+</section>
+
+<section class="wrap section">
+  <form class="form-card" method="post">
+    {% csrf_token %}
+    <div class="form-grid">
+      <label class="grow" style="grid-column:1/-1">Question
+        <textarea name="question" rows="4" required placeholder="Why is this country's SDG 3 performance changing? How does it compare with its region?">{{ question }}</textarea>
+      </label>
+      <label>Country (optional)
+        <select name="country">
+          <option value="">Detect from the question</option>
+          {% for country in countries %}<option value="{{ country.iso3 }}"{% if selected_country and selected_country.pk == country.pk %} selected{% endif %}>{{ country.name }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Goal (optional)
+        <select name="goal">
+          <option value="">Detect from the question</option>
+          {% for goal in goals %}<option value="{{ goal.number }}"{% if selected_goal and selected_goal.pk == goal.pk %} selected{% endif %}>{{ goal.number }}. {{ goal.title }}</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+    <div class="form-actions"><button type="submit">Ask with evidence</button><a class="button secondary" href="{% url 'research_index' %}">Research hub</a></div>
+    <p class="small muted">Up to 20 questions per minute per IP. Answers are logged without credentials for audit and quality review.</p>
+  </form>
+
+  <div class="pill-row mt-2">
+    {% for preset in presets %}
+    <a class="pill" href="{% url 'assistant' %}?q={{ preset.question|urlencode }}">{{ preset.title }}</a>
+    {% endfor %}
+  </div>
+
+  {% if error %}<div class="warning-box mt-2">{{ error }}</div>{% endif %}
+
+  {% if result %}
+  <article class="panel mt-2">
+    <div class="flex-between">
+      <div class="panel-head">
+        <h2>Answer</h2>
+        <p class="muted">
+          {% if result.status == "ok" %}Model-generated from retrieved evidence ({{ result.model }}).
+          {% elif result.status == "no_api_key" %}Extractive evidence brief — no AI key configured.
+          {% else %}Extractive evidence brief — the model was unavailable.{% endif %}
+        </p>
+      </div>
+      <span class="badge {% if result.status == 'ok' %}observed{% else %}estimated{% endif %}">{{ result.status }}</span>
+    </div>
+    <div class="assistant-answer">{{ result.answer }}</div>
+
+    {% if result.unverified_numbers %}
+    <div class="warning-box mt-2">
+      <strong>Numbers not matched to the retrieved evidence:</strong>
+      {{ result.unverified_numbers|join:", " }}.
+      Treat these with caution; every supported statistic should carry an evidence id.
+    </div>
+    {% endif %}
+
+    <h3 class="subhead">Evidence used</h3>
+    <ol class="evidence-list">
+      {% for item in result.evidence %}
+      <li><span class="eid">[{{ item.id }}]</span> {{ item.text }}
+        <span class="muted">— {{ item.source }}{% if item.url %} · <a href="{{ item.url }}">supporting record</a>{% endif %}</span>
+      </li>
+      {% empty %}
+      <li>No evidence was retrieved for this question.</li>
+      {% endfor %}
+    </ol>
+
+    <h3 class="subhead">Sources</h3>
+    <ul class="small">
+      {% for source in result.sources %}<li>{{ source }}</li>{% endfor %}
+    </ul>
+
+    <div class="callout warn mt-2">
+      <strong>Limits.</strong> Answers are grounded only in the evidence shown. Correlation does not establish causation.
+      Projections are platform calculations, not observations or official UN targets. Missing values are not zeros.
+      <a href="{% url 'methodology' %}">Read the methodology</a>.
+    </div>
+  </article>
+  {% endif %}
+</section>
+{% endblock %}

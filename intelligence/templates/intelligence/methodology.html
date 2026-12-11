@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}Methodology, data quality and limitations — Country-SDG{% endblock %}
+{% block description %}How the SDG Index, official indicators, rankings, averages, forecasts and AI answers are produced; how missing data, estimates and conflicting sources are handled.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="eyebrow">Methodology centre</p>
+  <h1>How the numbers are produced</h1>
+  <p class="lede">The platform combines several measurement systems. This page explains each one, what is calculated here, and what must never be treated as interchangeable.</p>
+</section>
+
+<section class="wrap prose">
+  <div class="callout">
+    <strong>The central distinction.</strong> The Sustainable Development Report's SDG Index is a published composite
+    score produced by SDSN. The UN SDG Global Database contains official indicator observations produced by custodian
+    agencies. The World Bank WDI, UNDP HDI and governance indices are further separate systems. They are shown together
+    for research convenience; they are not converted into one another.
+  </div>
+
+  <h2>1. The SDG Index and goal scores</h2>
+  <p>
+    Headline scores and rankings on country and goal pages come from the bundled Sustainable Development Report files.
+    The platform displays the published values. It does not recompute the overall index from the 17 goal scores.
+  </p>
+  <p>
+    The report fills a country's missing goal with that country's regional average for the goal before averaging.
+    Reproducing that rule matches the published overall score closely, while a plain average of the available goals
+    would diverge. Because the published score is the authority, the platform never replaces it with a different
+    calculation.
+  </p>
+  <p>
+    The <strong>2023 report snapshot</strong> and the <strong>2000–2022 historical series</strong> are separate
+    editions. Their goal values can differ for the same country because the underlying indicators, vintages and
+    methodology evolve. They are stored as separate series and are never spliced into a single continuous line.
+  </p>
+
+  <h2>2. Official SDG indicators</h2>
+  <p>
+    The complete goal–target–indicator hierarchy is imported from the UN SDG Global Database. Observation values are
+    selected using the indicator's headline disaggregation: total population, both sexes and all areas where those
+    dimensions exist. When a headline combination is not published, the platform selects the most widely reported
+    complete combination and records the exact dimensions in the observation metadata. It never averages across
+    age, sex, location or other breakdowns to manufacture a headline value.
+  </p>
+  <p>
+    The API's <code>Nature</code> and <code>Observation Status</code> attributes are preserved as the platform's
+    observation status. Values reported by custodians as modelled or estimated remain labelled as such.
+  </p>
+
+  <h2>3. World Bank and other indicator systems</h2>
+  <p>
+    World Development Indicators are retrieved from the World Bank Open Data API. The World Bank itself redistributes
+    some series originally produced by UNDP, ILO, WHO, UNICEF, UNESCO and others. The indicator definition and
+    source organisation are retained; the series is not presented as a UN SDG observation.
+  </p>
+  <p>
+    Governance indicators are perception-based estimates from the Worldwide Governance Indicators. They are not
+    directly observed administrative data, and their estimates carry margins of uncertainty. They are not
+    interchangeable with the UN SDG governance indicators.
+  </p>
+
+  <h2>4. Missing values, zero and status</h2>
+  <table class="data-table">
+    <thead><tr><th scope="col">Situation</th><th scope="col">How it is represented</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">No observation</th><td>The row is absent. A dash in a table means missing, not zero.</td></tr>
+      <tr><th scope="row">A genuine zero</th><td>Stored and displayed as 0.0. Two known examples are Burundi on Goal 1 and Qatar on Goal 13 in the 2023 report.</td></tr>
+      <tr><th scope="row">Estimated or modelled</th><td>Stored with status <code>estimated</code> or <code>modelled</code> and <code>is_estimated</code> set. The UI labels it.</td></tr>
+      <tr><th scope="row">Not applicable</th><td>Absence with an explanation, for example Goal 14 for landlocked countries. Never filled with zero.</td></tr>
+      <tr><th scope="row">Suppressed or disputed</th><td>Explicit statuses; the value is not silently treated as available.</td></tr>
+    </tbody>
+  </table>
+  <p>
+    The legacy historical index file writes <code>0.0</code> for goals a country is not assessed on. The platform
+    uses the 2023 report's blank cells to decide which series are masked, preserving the five genuine zero scores.
+    This is also why a country's 17 goal cards do not necessarily average to its headline score.
+  </p>
+
+  <h2>5. Rankings and averages</h2>
+  <p>
+    Country rankings cover only the 166 countries in the report. World, regional and income aggregates are excluded
+    from rankings. Ties share a rank (competition ranking).
+  </p>
+  <p>
+    Regional and income-group averages on this platform are unweighted means of country values. The published SDSN
+    regional and world aggregates use their own weighting and are shown separately. Regional membership comes from
+    the World Bank classification recorded at build time; income groups change over time, so the classification year
+    is stored with each country.
+  </p>
+
+  <h2>6. Historical change</h2>
+  <p>
+    Five- and ten-year changes use the observation closest to the target year, not an interpolated value. Changes
+    are only calculated when both endpoint observations exist. The indicator's declared direction determines whether
+    an increase is described as improvement. For neutral indicators, the page says “increased” or “decreased” rather
+    than assigning a value judgement.
+  </p>
+  <p>
+    Breakpoint analysis is a descriptive least-squares split. It is offered only for sufficiently long series and is
+    not a causal test. Volatility is the standard deviation of year-on-year percentage changes; it is not a confidence
+    interval.
+  </p>
+
+  <h2>7. Source precedence and conflicts</h2>
+  <p>
+    Each indicator has a declared primary source. That source supplies the selected value. Other sources for the same
+    indicator are retained and shown on the indicator page. They are never averaged together. Where two sources report
+    different values for the same country-year, the platform exposes both and says which one is selected. An approved
+    correction is stored in a separate audit table; it never overwrites the original source observation.
+  </p>
+  <p>
+    Source precedence is configurable per indicator, not global. National statistical offices, custodian agencies and
+    international datasets are not assumed to be interchangeable.
+  </p>
+
+  <h2>8. Comparisons and normalisation</h2>
+  <p>
+    Raw values preserve their published units. Percentile, min–max, z-score and rank views are platform calculations
+    that describe position within a distribution; they are not official scores and do not measure target progress.
+    Absolute levels and per-capita values answer different questions and are never silently substituted for each other.
+  </p>
+
+  <h2>9. Projections and the 2030 tracker</h2>
+  <p>
+    Projections are produced only where at least five observations span at least four years. The primary method is
+    ordinary least squares on the observed years; the platform also shows compound growth, Holt exponential smoothing
+    and a first-order autoregression as sensitivity checks. Prediction intervals are approximate and assume
+    independent errors.
+  </p>
+  <p>
+    Scenario values (faster, slower, policy, shock) are illustrative pathways, not forecasts of policy effects. The
+    policy path simply connects the latest observation to the reference target. A probability is shown only when the
+    model uncertainty can be estimated; sparse or irregular series are marked insufficient rather than given a
+    confident 2030 value. Projections are stored separately from observations and are never plotted as if they were
+    historical data.
+  </p>
+
+  <h2>10. AI-assisted answers</h2>
+  <p>
+    The assistant retrieves country, goal, indicator, observation and source records before answering. It receives
+    only that evidence and is instructed to cite evidence ids. Every numerical token in the response is checked
+    against the retrieved evidence; unmatched numbers are shown as warnings. Without an API key the platform returns
+    an extractive evidence brief rather than inventing a narrative. The assistant does not establish causation and
+    does not search the open web.
+  </p>
+
+  <h2>11. Data coverage and freshness</h2>
+  <p>
+    {{ coverage.total_indicators }} indicators are registered, {{ coverage.indicators_with_data }} have at least one
+    observation and {{ coverage.indicators_recent }} have an observation in the last five years. The latest observation
+    year in the database is {{ coverage.latest_year }}. Coverage differs by indicator and country; the
+    <a href="{% url 'data_quality' %}">data-quality dashboard</a> lists the largest gaps.
+  </p>
+
+  <h2>12. Revisions and reproducibility</h2>
+  <p>
+    Sources revise series after publication. Each observation stores its retrieval timestamp and source record
+    identifier, and the ingestion runs are logged. The bundled reference and observation snapshots are reproducible
+    from the build script; the database is a serving copy. A source refresh never deletes the last validated rows
+    merely because an upstream API is unavailable.
+  </p>
+
+  <h2>13. What this platform does not claim</h2>
+  <ul>
+    <li>It is not a United Nations publication and is not affiliated with the UN.</li>
+    <li>It does not recalculate or replace the published SDSN index.</li>
+    <li>It does not treat missing data as zero or estimate a country's performance where no observation exists.</li>
+    <li>It does not present correlations as causal effects.</li>
+    <li>It does not present platform projections as official targets or observations.</li>
+  </ul>
+
+  <p class="source-note">
+    Registered sources and their licences are listed in the <a href="{% url 'sources_page' %}">source registry</a>.
+    The original publications remain authoritative.
+  </p>
+</section>
+{% endblock %}

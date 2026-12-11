@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% load static portal %}
+
+{% block title %}Data explorer — Country-SDG{% endblock %}
+{% block description %}Filter and download development observations by country, region, income group, SDG goal, target, indicator, year, source and observation status.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="eyebrow">Data explorer</p>
+  <h1>Explore the observations</h1>
+  <p class="lede">Every row carries its source, unit, observation year and status. Filter, customise columns, chart a series and export the result.</p>
+  <div class="page-head-meta">
+    <span>{{ total|display_number:0 }} matching observations</span>
+    <span>{{ year_bounds.earliest|default:"—" }}–{{ year_bounds.latest|default:"—" }}</span>
+  </div>
+</section>
+
+<section class="wrap">
+  <form class="filter-bar" method="get">
+    <label class="grow">Search country or indicator
+      <input type="search" name="q" value="{{ filters.q }}" placeholder="e.g. Indonesia, maternal mortality" />
+    </label>
+    <label>Country
+      <select name="country">
+        <option value="">All countries</option>
+        {% for country in countries %}<option value="{{ country.iso3 }}"{% if filters.country == country.iso3 or filters.country == country.name %} selected{% endif %}>{{ country.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Region
+      <select name="region">
+        <option value="">All regions</option>
+        {% for region in regions %}<option value="{{ region.name }}"{% if filters.region == region.name %} selected{% endif %}>{{ region.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Income
+      <select name="income">
+        <option value="">All groups</option>
+        {% for group in income_groups %}<option value="{{ group.name }}"{% if filters.income == group.name %} selected{% endif %}>{{ group.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Goal
+      <select name="goal">
+        <option value="">All goals</option>
+        {% for goal in goals %}<option value="{{ goal.number }}"{% if filters.goal == goal.number|stringformat:"s" %} selected{% endif %}>{{ goal.number }}. {{ goal.title }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Target
+      <input type="text" name="target" value="{{ filters.target }}" placeholder="e.g. 6.1" style="width:7rem" />
+    </label>
+    <label>Indicator
+      <select name="indicator">
+        <option value="">All indicators</option>
+        {% for indicator in indicators %}<option value="{{ indicator.code }}"{% if filters.indicator == indicator.code %} selected{% endif %}>{{ indicator.code }} — {{ indicator.name|truncatewords:8 }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Source
+      <select name="source">
+        <option value="">All sources</option>
+        {% for source in sources %}<option value="{{ source.key }}"{% if filters.source == source.key %} selected{% endif %}>{{ source.organization }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Status
+      <select name="status">
+        <option value="">All statuses</option>
+        {% for key, label in statuses %}<option value="{{ key }}"{% if filters.status == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>From year <input type="number" name="year_from" value="{{ filters.year_from|default:'' }}" min="1900" max="2100" style="width:6rem" /></label>
+    <label>To year <input type="number" name="year_to" value="{{ filters.year_to|default:'' }}" min="1900" max="2100" style="width:6rem" /></label>
+    <label>Sort
+      <select name="sort">
+        <option value="year"{% if filters.sort == "year" %} selected{% endif %}>Newest first</option>
+        <option value="country"{% if filters.sort == "country" %} selected{% endif %}>Country</option>
+        <option value="indicator"{% if filters.sort == "indicator" %} selected{% endif %}>Indicator</option>
+        <option value="value"{% if filters.sort == "value" %} selected{% endif %}>Value</option>
+        <option value="status"{% if filters.sort == "status" %} selected{% endif %}>Status</option>
+      </select>
+    </label>
+    <details class="filter-bar" style="flex-basis:100%;margin:0;background:transparent;border:0;padding:0">
+      <summary class="small muted">Choose columns</summary>
+      <div class="pill-row mt-1">
+        {% for key, label, getter in column_definitions %}
+        <label class="pill" style="display:inline-flex;gap:0.35rem;align-items:center;cursor:pointer">
+          <input type="checkbox" name="columns" value="{{ key }}"{% if key in active_columns %} checked{% endif %} /> {{ label }}
+        </label>
+        {% endfor %}
+      </div>
+    </details>
+    <button type="submit">Apply filters</button>
+  </form>
+
+  <div class="flex-between">
+    <p class="muted small">Page {{ meta.page }} of {{ meta.pages }} · {{ meta.total|display_number:0 }} rows.</p>
+    <div class="pill-row">
+      <a class="pill" href="{% url 'explorer_export' %}?{{ export_query }}&format=csv">CSV</a>
+      <a class="pill" href="{% url 'explorer_export' %}?{{ export_query }}&format=xlsx">Excel</a>
+      <a class="pill" href="{% url 'explorer_export' %}?{{ export_query }}&format=json">JSON</a>
+      <a class="pill" href="{% url 'explorer_export' %}?{{ export_query }}&format=pdf">PDF</a>
+    </div>
+  </div>
+
+  {% if chart_data %}
+  <div class="panel">
+    <div class="panel-head"><h2>Selected indicator series</h2><p class="muted">{{ chart_data.yLabel }}</p></div>
+    <figure class="chart" data-chart="explorer-trend" data-height="280"></figure>
+  </div>
+  {% endif %}
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr>{% for header in headers %}<th scope="col">{{ header }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>{% for value in row %}<td>{% if value is not None %}{{ value }}{% else %}—{% endif %}</td>{% endfor %}</tr>
+        {% empty %}
+        <tr><td colspan="{{ headers|length }}"><div class="empty-state">No observations match these filters. Try widening the year range or clearing a filter.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "intelligence/_pagination.html" %}
+
+  <div class="callout mt-2">
+    <strong>Reading the table.</strong> A dash is a missing observation, not zero. Observation status distinguishes observed, estimated, modelled and published index values.
+    Source record identifiers link back to the original dataset. See the <a href="{% url 'methodology' %}">methodology</a>.
+  </div>
+</section>
+
+{{ chart_data|json_script:"explorer-chart-data" }}
+{% endblock %}
+
+{% block scripts %}
+{% if chart_data %}
+<script src="{% static 'js/charts.js' %}"></script>
+<script>
+  (function () {
+    const data = JSON.parse(document.getElementById("explorer-chart-data").textContent);
+    SDGCharts.lineChart(document.querySelector('[data-chart="explorer-trend"]'), {
+      series: [{ label: data.series[0].label, color: "#0A97D9", points: data.series[0].points }],
+      autoScale: true,
+      yLabel: data.yLabel,
+      ariaLabel: data.ariaLabel
+    });
+  })();
+</script>
+{% endif %}
+{% endblock %}

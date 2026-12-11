@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load portal %}
+
+{% block title %}Indicator registry — Country-SDG{% endblock %}
+{% block description %}Search every SDG, World Bank and SDSN indicator in the platform, with definitions, units, coverage and links to observations.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="eyebrow">Registry</p>
+  <h1>Indicators</h1>
+  <p class="lede">{{ table.total }} indicators catalogued across the official SDG framework, World Development Indicators and the SDSN index. Search by name, code or definition.</p>
+</section>
+
+<section class="wrap">
+  <form class="filter-bar" method="get">
+    <label class="grow">Search indicators
+      <input type="search" name="q" value="{{ table.filters.search }}" placeholder="e.g. maternal mortality, 3.1.1, renewable" />
+    </label>
+    <label>Theme
+      <select name="theme">
+        <option value="">All themes</option>
+        {% for key, label in themes %}<option value="{{ key }}"{% if table.filters.theme == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Goal
+      <select name="goal">
+        <option value="">All goals</option>
+        {% for goal in goals %}<option value="{{ goal.number }}"{% if table.filters.goal == goal.number|stringformat:"s" %} selected{% endif %}>{{ goal.number }}. {{ goal.title }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Framework
+      <select name="framework">
+        <option value="">All frameworks</option>
+        {% for framework in frameworks %}<option value="{{ framework }}"{% if table.filters.framework == framework %} selected{% endif %}>{{ framework }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Data
+      <select name="has_data">
+        <option value="">Any</option>
+        <option value="yes"{% if table.filters.has_data == "yes" %} selected{% endif %}>Has observations</option>
+        <option value="no"{% if table.filters.has_data == "no" %} selected{% endif %}>No observations</option>
+      </select>
+    </label>
+    <label>Sort
+      <select name="sort">
+        <option value="name"{% if table.filters.sort == "name" %} selected{% endif %}>Name</option>
+        <option value="code"{% if table.filters.sort == "code" %} selected{% endif %}>Code</option>
+        <option value="latest"{% if table.filters.sort == "latest" %} selected{% endif %}>Latest year</option>
+        <option value="coverage"{% if table.filters.sort == "coverage" %} selected{% endif %}>Country coverage</option>
+        <option value="goal"{% if table.filters.sort == "goal" %} selected{% endif %}>Goal</option>
+      </select>
+    </label>
+    <button type="submit">Apply</button>
+  </form>
+
+  <div class="flex-between">
+    <p class="muted small">{{ table.total }} indicators · page {{ table.page }} of {{ table.pages }}</p>
+    <p class="muted small"><a href="{% url 'explorer' %}">Open the data explorer →</a></p>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th scope="col">Code</th><th scope="col">Indicator</th><th scope="col">Framework / theme</th><th scope="col">Unit</th><th class="num" scope="col">Countries</th><th class="num" scope="col">Latest</th></tr></thead>
+      <tbody>
+        {% for row in table.rows %}
+        <tr>
+          <th scope="row" class="mono"><a href="{{ row.url }}">{{ row.indicator.code }}</a></th>
+          <td><a href="{{ row.url }}">{{ row.indicator.name }}</a>{% if row.indicator.goal %}<br /><span class="muted small">Goal {{ row.indicator.goal.number }} · {{ row.indicator.goal.title }}</span>{% endif %}</td>
+          <td>{{ row.indicator.framework }}<br /><span class="muted small">{{ row.indicator.get_theme_display }}</span></td>
+          <td>{{ row.indicator.unit|default:"—" }}</td>
+          <td class="num">{{ row.countries }}</td>
+          <td class="num">{{ row.latest_year|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6"><div class="empty-state">No indicators match these filters.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "intelligence/_pagination.html" %}
+</section>
+{% endblock %}

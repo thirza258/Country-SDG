@@ -1,0 +1,20 @@
+{
+  "generated_at": "2026-12-10T16:29:00+00:00",
+  "counts": {
+    "countries": 166,
+    "framework_goals": 17,
+    "framework_targets": 169,
+    "framework_indicators": 251,
+    "indicators_total": 380,
+    "world_bank_observations": 145605,
+    "un_sdg_observations": 37835,
+    "sdsn_observations": 69984,
+    "observations_total": 253424
+  },
+  "notes": [
+    "Missing values are omitted, never converted to zero.",
+    "World Bank and UN SDG observations retain their estimation status.",
+    "SDSN 2023 and 2000–2022 series are separate indicators.",
+    "Observation CSV snapshots are stored gzip-compressed (.csv.gz); the loader and download centre decompress them."
+  ]
+}

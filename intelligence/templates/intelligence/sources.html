@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load portal %}
+
+{% block title %}Data source registry — Country-SDG{% endblock %}
+{% block description %}Every organisation, dataset, licence, retrieval method and limitation behind the platform's development data.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="eyebrow">Provenance</p>
+  <h1>Data source registry</h1>
+  <p class="lede">Every registered source with its organisation, dataset, retrieval method, licence, attribution, update frequency and known limitations. A source failure never takes the website down.</p>
+  <div class="page-head-meta">
+    <span>{{ counts.sources }} registered sources</span>
+    <span>{{ counts.observations|display_number:0 }} stored observations</span>
+    <span>Latest observation {{ counts.latest_year }}</span>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th scope="col">Source</th><th scope="col">Status</th><th class="num" scope="col">Observations</th><th class="num" scope="col">Countries</th><th class="num" scope="col">Indicators</th><th scope="col">Last success</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <th scope="row"><a href="#{{ row.source.key }}">{{ row.source.organization }}</a><br /><span class="muted small">{{ row.source.dataset_name }}</span></th>
+          <td><span class="badge {{ row.source.status }}">{{ row.source.get_status_display }}</span>{% if row.source.enabled %}<br /><span class="muted small">adapter enabled</span>{% endif %}</td>
+          <td class="num">{{ row.observations|display_number:0 }}</td>
+          <td class="num">{{ row.countries }}</td>
+          <td class="num">{{ row.indicators }}</td>
+          <td>{{ row.source.last_success_at|date:"Y-m-d"|default:"Never" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% for row in rows %}
+<section class="wrap section panel" id="{{ row.source.key }}">
+  <div class="flex-between">
+    <div>
+      <h2>{{ row.source.organization }}</h2>
+      <p class="muted">{{ row.source.dataset_name }}</p>
+    </div>
+    <span class="badge {{ row.source.status }}">{{ row.source.get_status_display }}</span>
+  </div>
+  <p>{{ row.source.description }}</p>
+  <div class="panel-grid two">
+    <div class="table-wrap">
+      <table class="data-table">
+        <tbody>
+          <tr><th scope="row">Organisation</th><td>{{ row.source.organization }}</td></tr>
+          <tr><th scope="row">Dataset</th><td>{{ row.source.dataset_name }}</td></tr>
+          <tr><th scope="row">Website</th><td><a href="{{ row.source.url }}">{{ row.source.url }}</a></td></tr>
+          {% if row.source.api_url %}<tr><th scope="row">API / endpoint</th><td><a href="{{ row.source.api_url }}">{{ row.source.api_url }}</a></td></tr>{% endif %}
+          <tr><th scope="row">Retrieval method</th><td>{{ row.source.retrieval_method|default:"—" }}</td></tr>
+          <tr><th scope="row">Update frequency</th><td>{{ row.source.update_frequency|default:"—" }}</td></tr>
+          <tr><th scope="row">Adapter</th><td class="mono">{{ row.source.adapter_key|default:"none" }}</td></tr>
+          <tr><th scope="row">Last attempt</th><td>{{ row.source.last_attempt_at|date:"Y-m-d H:i"|default:"Never" }}</td></tr>
+          <tr><th scope="row">Last success</th><td>{{ row.source.last_success_at|date:"Y-m-d H:i"|default:"Never" }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3 class="subhead">Licence and attribution</h3>
+      <p class="small">{{ row.source.license|default:"See the publisher." }}</p>
+      <p class="small muted">{{ row.source.attribution|default:"" }}</p>
+      <h3 class="subhead">Known limitations</h3>
+      <p class="small">{{ row.source.limitations|default:"None recorded." }}</p>
+    </div>
+  </div>
+</section>
+{% endfor %}
+
+<section class="wrap panel">
+  <h2>How source precedence works</h2>
+  <p>
+    Each indicator declares a primary source. That source supplies the selected value; other sources are retained and
+    compared, never averaged. A failed refresh leaves the last validated observations in place. See the
+    <a href="{% url 'methodology' %}">methodology</a> and the <a href="{% url 'data_quality' %}">data-quality dashboard</a>.
+  </p>
+</section>
+{% endblock %}

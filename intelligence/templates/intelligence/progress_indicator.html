@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load portal %}
+
+{% block title %}{{ indicator.code }} — 2030 progress — Country-SDG{% endblock %}
+{% block description %}Country-level 2030 progress for {{ indicator.name }}, with targets, projections and data sufficiency.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="crumbs"><a href="{% url 'progress_2030' %}">2030 tracker</a> <span>/</span> {{ indicator.code }}</p>
+  <h1>{{ indicator.code }} — {{ indicator.name }}</h1>
+  <p class="lede">{{ indicator.target_note|default:"No reference target note is recorded for this indicator." }}</p>
+  <div class="page-head-meta">
+    {% if indicator.target_value is not None %}<span>Target {{ indicator.target_value|display_number:2 }}{% if indicator.target_year %} by {{ indicator.target_year }}{% endif %}</span>{% else %}<span>No official numeric target</span>{% endif %}
+    <span>Unit: {{ indicator.unit }}</span>
+    <span>{{ indicator.framework }}</span>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="stat-grid">
+    <div class="kpi"><span class="kpi-value">{{ summary.countries }}</span><span class="kpi-label">Countries with a series</span></div>
+    <div class="kpi"><span class="kpi-value">{{ summary.statuses.achieved }}</span><span class="kpi-label">Already at target</span></div>
+    <div class="kpi"><span class="kpi-value">{{ summary.statuses.on_track }}</span><span class="kpi-label">Projected to reach</span></div>
+    <div class="kpi"><span class="kpi-value">{{ summary.statuses.off_track }}</span><span class="kpi-label">Projected to miss</span></div>
+    <div class="kpi"><span class="kpi-value">{{ summary.latest_median|display_number:2 }}</span><span class="kpi-label">Median latest value</span></div>
+  </div>
+</section>
+
+<section class="wrap section panel">
+  <div class="panel-head">
+    <h2>Country projections</h2>
+    <p class="muted">Sorted with off-track countries first. All projections are platform calculations, not observations or official assessments.</p>
+  </div>
+  <div class="table-wrap" style="max-height:46rem;overflow:auto">
+    <table class="data-table">
+      <thead><tr><th scope="col">Country</th><th class="num" scope="col">Latest</th><th class="num" scope="col">2015 baseline</th><th class="num" scope="col">Required / year</th><th class="num" scope="col">Historical / year</th><th class="num" scope="col">2030 projection</th><th scope="col">Status</th><th class="num" scope="col">Probability</th></tr></thead>
+      <tbody>
+        {% for row in table %}
+        <tr>
+          <th scope="row"><a href="{{ row.url }}">{{ row.country.name }}</a></th>
+          <td class="num">{{ row.latest.value|display_number:2 }}<br /><span class="muted small">{{ row.latest.year }}</span></td>
+          <td class="num">{% if row.baseline %}{{ row.baseline.value|display_number:2 }}<br /><span class="muted small">{{ row.baseline.year }}</span>{% else %}—{% endif %}</td>
+          <td class="num">{{ row.required_rate|display_number:3 }}</td>
+          <td class="num">{{ row.historical_rate|display_number:3 }}</td>
+          <td class="num">{{ row.projected_value|display_number:2 }}</td>
+          <td><span class="badge {{ row.status }}">{{ row.status }}</span></td>
+          <td class="num">{{ row.probability|display_number:2 }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8"><div class="empty-state">No country has enough data for this tracker.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">A dash means insufficient data. Probability is suppressed when the model cannot estimate uncertainty. <a href="{% url 'indicator_detail' indicator.code %}">Open the full indicator page →</a></p>
+</section>
+
+<section class="wrap panel">
+  <h2>Method</h2>
+  <p class="small">{{ indicator.target_note|default:"No numeric target is defined by the official target text; no threshold has been invented here." }}</p>
+  <p class="small muted">The projection uses an ordinary least-squares trend over the available observations. Only series with at least five observations spanning four years are modelled. See <a href="{% url 'methodology' %}">methodology</a>.</p>
+</section>
+{% endblock %}

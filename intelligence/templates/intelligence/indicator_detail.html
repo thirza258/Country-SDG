@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+{% load static portal %}
+
+{% block title %}{{ detail.indicator.code }} — {{ detail.indicator.name }} — Country-SDG{% endblock %}
+{% block description %}{{ detail.indicator.name }}: definition, unit, source, latest observations, historical series, country comparison and data quality notes.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="crumbs">
+    <a href="{% url 'indicators_index' %}">Indicators</a>
+    {% if detail.indicator.goal %} <span>/</span> <a href="{% url 'goal' detail.indicator.goal.number %}">Goal {{ detail.indicator.goal.number }}</a>{% endif %}
+    {% if detail.indicator.target %} <span>/</span> <a href="{% url 'target_detail' detail.indicator.target.code %}">Target {{ detail.indicator.target.code }}</a>{% endif %}
+    <span>/</span> {{ detail.indicator.code }}
+  </p>
+  <div class="flex-between">
+    <div>
+      <span class="badge">{{ detail.indicator.framework }}</span>
+      {% if detail.indicator.tier %}<span class="badge">Tier {{ detail.indicator.tier }}</span>{% endif %}
+      <h1>{{ detail.indicator.name }}</h1>
+      <p class="mono muted">{{ detail.indicator.code }}</p>
+    </div>
+    <div class="pill-row">
+      <span class="badge">Unit: {{ detail.indicator.unit|default:"varies" }}</span>
+      <span class="badge">{{ detail.indicator.get_direction_display }}</span>
+      {% if detail.indicator.frequency %}<span class="badge">{{ detail.indicator.frequency }}</span>{% endif %}
+    </div>
+  </div>
+  <div class="page-head-meta">
+    {% if detail.indicator.target %}<span>Target {{ detail.indicator.target.code }}: {{ detail.indicator.target.title|truncatewords:14 }}</span>{% endif %}
+    {% if detail.indicator.custodian_agency %}<span>Custodian: {{ detail.indicator.custodian_agency }}</span>{% endif %}
+    <span>{{ detail.summary.countries }} countries with a loaded observation</span>
+    <span>Latest {{ detail.summary.latest_year|default:"—" }}</span>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="stat-grid">
+    <div class="kpi"><span class="kpi-value">{{ detail.summary.median|display_number:2 }}</span><span class="kpi-label">Median latest country value</span><span class="kpi-note">{{ detail.indicator.unit }}</span></div>
+    <div class="kpi"><span class="kpi-value">{{ detail.summary.countries }}</span><span class="kpi-label">Countries with data</span><span class="kpi-note">of {{ portal_counts.countries }} · {{ detail.summary.coverage_pct }}%</span></div>
+    <div class="kpi"><span class="kpi-value">{{ detail.summary.recent_countries }}</span><span class="kpi-label">Recent observations</span><span class="kpi-note">in the last five years · {{ detail.summary.recent_pct }}%</span></div>
+    <div class="kpi"><span class="kpi-value">{{ detail.coverage.observations|display_number:0 }}</span><span class="kpi-label">Stored observations</span><span class="kpi-note">{{ detail.coverage.first_year|default:"—" }}–{{ detail.coverage.latest_year|default:"—" }}</span></div>
+    {% if detail.indicator.target_value is not None %}
+    <div class="kpi"><span class="kpi-value">{{ detail.indicator.target_value|display_number:2 }}</span><span class="kpi-label">Reference target value</span><span class="kpi-note">by {{ detail.indicator.target_year|default:2030 }}</span></div>
+    {% endif %}
+  </div>
+  {% if not detail.comparable %}
+  <div class="warning-box">
+    This indicator contains observations reported in more than one unit ({{ detail.units|join:", " }}). Cross-country means, distributions and a single-axis chart are therefore suppressed; compare countries only within the same unit.
+  </div>
+  {% endif %}
+</section>
+
+<section class="wrap section panel">
+  <div class="panel-head">
+    <h2>Definition and provenance</h2>
+  </div>
+  <div class="panel-grid two">
+    <div class="prose">
+      <p>{{ detail.indicator.definition|default:detail.indicator.name|linebreaksbr }}</p>
+      {% if detail.indicator.target_note %}<div class="callout">{{ detail.indicator.target_note }}</div>{% endif %}
+      <p class="source-note">
+        {% if detail.indicator.source %}Primary source: <a href="{{ detail.indicator.source.url }}">{{ detail.indicator.source.organization }} — {{ detail.indicator.source.dataset_name }}</a>{% endif %}
+        {% if detail.metadata_url %} · <a href="{{ detail.metadata_url }}">Official indicator metadata ↗</a>{% endif %}
+      </p>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <tbody>
+          <tr><th scope="row">Code</th><td class="mono">{{ detail.indicator.code }}</td></tr>
+          <tr><th scope="row">Framework</th><td>{{ detail.indicator.framework }}</td></tr>
+          <tr><th scope="row">Theme</th><td>{{ detail.indicator.get_theme_display }}</td></tr>
+          <tr><th scope="row">Unit</th><td>{{ detail.indicator.unit|default:"Not catalogued" }}</td></tr>
+          <tr><th scope="row">Direction</th><td>{{ detail.indicator.get_direction_display }}</td></tr>
+          <tr><th scope="row">Frequency</th><td>{{ detail.indicator.frequency|default:"Not catalogued" }}</td></tr>
+          <tr><th scope="row">Custodian</th><td>{{ detail.indicator.custodian_agency|default:"See official metadata" }}</td></tr>
+          <tr><th scope="row">Series code</th><td class="mono">{{ detail.indicator.series_code|default:"—" }}</td></tr>
+          <tr><th scope="row">Edition</th><td>{{ detail.indicator.edition|default:"—" }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="wrap section panel">
+  <div class="flex-between">
+    <div class="panel-head">
+      <h2>Historical series</h2>
+      <p class="muted">Select a country. The global median is an unweighted median across countries with an observation in that year; it is a platform calculation, not a world total.</p>
+    </div>
+    <form class="filter-bar" method="get" style="margin:0">
+      <label>Country
+        <select name="country" onchange="this.form.submit()">
+          {% for country in countries %}
+          <option value="{{ country.iso3 }}"{% if detail.selected_country and country.pk == detail.selected_country.pk %} selected{% endif %}>{{ country.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>From <input type="number" name="start" value="{{ request.GET.start }}" min="1900" max="2100" style="width:6rem" /></label>
+      <label>To <input type="number" name="end" value="{{ request.GET.end }}" min="1900" max="2100" style="width:6rem" /></label>
+      <button type="submit" class="secondary">Update</button>
+    </form>
+  </div>
+  {% if detail.selected_country %}
+  <p class="muted small">{{ detail.selected_country.name }}: {{ detail.selected_stats.n }} observation{{ detail.selected_stats.n|pluralize }}. Change since 2015: {{ detail.selected_stats.change_since_2015|signed }} {{ detail.indicator.unit }}; five-year change: {{ detail.selected_stats.change_5y|signed }}.</p>
+  {% endif %}
+  <figure class="chart" data-chart="indicator-trend" data-height="320"></figure>
+  {% if detail.selected_stats.breakpoint %}
+  <p class="table-note">Descriptive structural split around {{ detail.selected_stats.breakpoint.year }}: slope before {{ detail.selected_stats.breakpoint.before_slope }} / year, after {{ detail.selected_stats.breakpoint.after_slope }} / year. This is a descriptive split, not a causal test.</p>
+  {% endif %}
+</section>
+
+{% if detail.forecast %}
+<section class="wrap section panel">
+  <div class="panel-head">
+    <h2>2030 projection</h2>
+    <p class="muted">A platform projection from the selected country's observations. It is not an observation and not an official UN target value.</p>
+  </div>
+  {% if detail.forecast.status == "ok" %}
+  <div class="stat-grid">
+    <div class="kpi"><span class="kpi-value">{{ detail.forecast.primary.target_year }}</span><span class="kpi-label">Projection year</span></div>
+    <div class="kpi"><span class="kpi-value">{{ detail.forecast.primary.predicted_value|display_number:2 }}</span><span class="kpi-label">Projected value, current trend</span><span class="kpi-note">{{ detail.indicator.unit }}</span></div>
+    <div class="kpi"><span class="kpi-value">{{ detail.forecast.primary.lower_bound|display_number:2 }} – {{ detail.forecast.primary.upper_bound|display_number:2 }}</span><span class="kpi-label">Approximate 95% interval</span></div>
+    <div class="kpi"><span class="kpi-value">{{ detail.forecast.primary.r_squared|display_number:2 }}</span><span class="kpi-label">R² of the linear fit</span><span class="kpi-note">{{ detail.forecast.primary.n }} observations</span></div>
+  </div>
+  <p class="table-note">{{ detail.forecast.primary.method_notes }}</p>
+  {% if detail.scenarios %}
+  <div class="table-wrap mt-1">
+    <table class="data-table">
+      <thead><tr><th scope="col">Scenario</th><th class="num" scope="col">2030 value</th><th scope="col">Method</th></tr></thead>
+      <tbody>
+        {% for scenario in detail.scenarios %}
+        <tr><th scope="row">{{ scenario.label }}</th><td class="num">{{ scenario.predicted_value|display_number:2 }}</td><td class="small muted">{{ scenario.method_notes }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+  {% else %}
+  <p class="muted">{{ detail.forecast.reason }}</p>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="wrap section panel-grid two">
+  <article class="panel">
+    <div class="panel-head"><h2>Regional comparison</h2><p class="muted">Latest observation per country, grouped by World Bank region.</p></div>
+    {% if detail.regional %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th scope="col">Region</th><th class="num" scope="col">Countries</th><th class="num" scope="col">Mean</th><th class="num" scope="col">Median</th></tr></thead>
+        <tbody>
+          {% for row in detail.regional %}
+          <tr><th scope="row">{{ row.region }}</th><td class="num">{{ row.countries }}</td><td class="num">{{ row.mean|display_number:2 }}</td><td class="num">{{ row.median|display_number:2 }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="muted">No comparable regional values.</p>{% endif %}
+  </article>
+  <article class="panel">
+    <div class="panel-head"><h2>Distribution</h2><p class="muted">Latest country values. A gap is not a zero.</p></div>
+    {% if detail.distribution.bins %}
+    <div class="distribution" role="img" aria-label="Distribution of latest country values">
+      {% for bin in detail.distribution.bins %}
+      <div class="bar"><i style="height: {{ bin.count|percent_of:detail.distribution.max_count }}%"></i><span>{{ bin.low|display_number:1 }}</span></div>
+      {% endfor %}
+    </div>
+    <p class="table-note">{{ detail.summary.countries }} countries with an observation. Hover a bar for its range in the export table.</p>
+    {% else %}<p class="muted">Not enough comparable values for a distribution.</p>{% endif %}
+  </article>
+</section>
+
+<section class="wrap section panel">
+  <div class="flex-between">
+    <div class="panel-head">
+      <h2>Latest observations by country</h2>
+      <p class="muted">One selected value per country, with its source and observation status.</p>
+    </div>
+    <div class="pill-row">
+      <a class="pill" href="{% url 'explorer_export' %}?indicator={{ detail.indicator.code }}&format=csv">CSV</a>
+      <a class="pill" href="{% url 'explorer_export' %}?indicator={{ detail.indicator.code }}&format=xlsx">Excel</a>
+      <a class="pill" href="{% url 'explorer_export' %}?indicator={{ detail.indicator.code }}&format=json">JSON</a>
+      <a class="pill" href="{% url 'explorer_export' %}?indicator={{ detail.indicator.code }}&format=pdf">PDF</a>
+    </div>
+  </div>
+  <div class="table-wrap" style="max-height: 42rem; overflow-y:auto">
+    <table class="data-table">
+      <thead><tr><th scope="col">Country</th><th class="num" scope="col">Value</th><th scope="col">Unit</th><th scope="col">Year</th><th scope="col">Status</th><th scope="col">Source</th></tr></thead>
+      <tbody>
+        {% for row in detail.rows %}
+        <tr>
+          <th scope="row"><a href="{{ row.url }}">{{ row.country.name }}</a></th>
+          <td class="num">{{ row.value|display_number:2 }}</td>
+          <td>{{ row.unit }}</td>
+          <td>{{ row.year }}</td>
+          <td><span class="badge {{ row.status }}">{{ row.status }}</span>{% if row.is_estimated %}<span class="badge estimated">estimated</span>{% endif %}</td>
+          <td class="small">{{ row.source.organization }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6"><div class="empty-state">No observations are loaded for this indicator.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if detail.missing %}
+  <details class="disclosure mt-1">
+    <summary>{{ detail.missing|length }} countries have no loaded observation</summary>
+    <p class="muted small">Absence means no observation is loaded. It does not mean zero, and it is not evidence of no progress.</p>
+    <p>{% for country in detail.missing %}{{ country.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+  </details>
+  {% endif %}
+</section>
+
+<section class="wrap section panel-grid two">
+  <article class="panel">
+    <div class="panel-head"><h2>Sources reporting this indicator</h2><p class="muted">Multiple sources are retained; they are never averaged into one selected value.</p></div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th scope="col">Source</th><th class="num" scope="col">Observations</th><th class="num" scope="col">Countries</th></tr></thead>
+        <tbody>
+          {% for row in detail.source_rows %}
+          <tr><th scope="row">{{ row.source__organization }}<br /><span class="muted small">{{ row.source__dataset_name }}</span></th><td class="num">{{ row.count }}</td><td class="num">{{ row.countries }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">The selected value comes from the indicator's declared primary source. Other sources remain visible for comparison.</p>
+  </article>
+  <article class="panel">
+    <div class="panel-head"><h2>Data quality notes</h2></div>
+    <ul>
+      <li>Unit{{ detail.units|length|pluralize }} observed: {{ detail.units|join:", "|default:"not recorded" }}.</li>
+      <li>{{ detail.summary.countries_missing }} countries have no loaded observation.</li>
+      <li>{{ detail.conflicts|length }} country-year record{{ detail.conflicts|length|pluralize }} have more than one source.</li>
+      <li>Estimated and modelled values keep their source status; they are not converted to observed values.</li>
+      {% if detail.corrections %}<li>{{ detail.corrections|length }} approved correction{{ detail.corrections|length|pluralize }} exist. The original source observation is preserved below.</li>{% endif %}
+    </ul>
+    {% if detail.conflicts %}
+    <h3 class="subhead">Conflicting source values</h3>
+    <div class="table-wrap" style="max-height:18rem;overflow-y:auto">
+      <table class="data-table">
+        <thead><tr><th scope="col">Country</th><th scope="col">Year</th><th scope="col">Source</th><th class="num" scope="col">Value</th></tr></thead>
+        <tbody>
+          {% for conflict in detail.conflicts %}
+            {% for item in conflict.details %}
+            <tr><th scope="row">{{ conflict.country__name }}</th><td>{{ conflict.year }}</td><td class="small">{{ item.source__organization }}</td><td class="num">{{ item.value|display_number:2 }}</td></tr>
+            {% endfor %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+    {% if detail.corrections %}
+    <h3 class="subhead">Approved corrections</h3>
+    <ul class="small">
+      {% for correction in detail.corrections %}
+      <li>{{ correction.country.name }}, {{ correction.year }}: original {{ correction.original_value|display_number:2 }}, corrected {{ correction.corrected_value|display_number:2 }}. {{ correction.reason }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </article>
+</section>
+
+{% if detail.related %}
+<section class="wrap panel">
+  <h2>Related indicators under Goal {{ detail.indicator.goal.number }}</h2>
+  <div class="pill-row">
+    {% for indicator in detail.related %}<a class="pill" href="{% url 'indicator_detail' indicator.code %}">{{ indicator.code }} — {{ indicator.name|truncatewords:8 }}</a>{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{{ detail.selected_series|json_script:"selected-series" }}
+{{ detail.global_series|json_script:"global-series" }}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/charts.js' %}"></script>
+<script>
+  (function () {
+    const selected = JSON.parse(document.getElementById("selected-series").textContent);
+    const global = JSON.parse(document.getElementById("global-series").textContent);
+    const series = [];
+    if (selected.length) {
+      series.push({ label: "{{ detail.selected_country.name|escapejs }}", color: "#0A97D9",
+        points: selected.map(function (point) { return { year: point.year, value: point.value }; }) });
+    }
+    if (global.length) {
+      series.push({ label: "Global median (platform calculation)", color: "#8C97A8", dashed: true,
+        points: global.map(function (point) { return { year: point.year, value: point.value }; }) });
+    }
+    SDGCharts.lineChart(document.querySelector('[data-chart="indicator-trend"]'), {
+      series: series,
+      autoScale: true,
+      yLabel: "{{ detail.indicator.unit|escapejs }}",
+      ariaLabel: "{{ detail.indicator.name|escapejs }} historical series"
+    });
+  })();
+</script>
+{% endblock %}

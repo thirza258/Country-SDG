@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load portal %}
+
+{% block title %}Country directory — Country-SDG{% endblock %}
+{% block description %}Browse every country profile with SDG Index scores, regional and income-group classification, and links to economy, demographics, social, environment and governance data.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="eyebrow">Countries</p>
+  <h1>Country intelligence</h1>
+  <p class="lede">Every country in the dataset, with its published SDG Index score and a route into the underlying indicators.</p>
+</section>
+
+<section class="wrap">
+  <form class="filter-bar" method="get">
+    <label class="grow">Search country, capital or ISO code
+      <input type="search" name="q" value="{{ filters.q }}" placeholder="e.g. Indonesia, NGA, Nairobi" />
+    </label>
+    <label>Region
+      <select name="region">
+        <option value="">All regions</option>
+        {% for region in regions %}<option value="{{ region.name }}"{% if filters.region == region.name %} selected{% endif %}>{{ region.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Income group
+      <select name="income">
+        <option value="">All groups</option>
+        {% for group in income_groups %}<option value="{{ group.name }}"{% if filters.income == group.name %} selected{% endif %}>{{ group.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Sort
+      <select name="sort">
+        <option value="score"{% if filters.sort == "score" %} selected{% endif %}>SDG Index, highest first</option>
+        <option value="rank"{% if filters.sort == "rank" %} selected{% endif %}>Rank</option>
+        <option value="name"{% if filters.sort == "name" %} selected{% endif %}>Name</option>
+      </select>
+    </label>
+    <button type="submit">Apply</button>
+  </form>
+
+  <div class="flex-between">
+    <p class="muted small">{{ total }} countries match. Showing {{ rows|length }} on this page.</p>
+    <p class="muted small"><a href="{% url 'regions_index' %}">Regional intelligence</a> · <a href="{% url 'income_groups_index' %}">Income groups</a></p>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th class="tight" scope="col">Rank</th><th scope="col">Country</th><th scope="col">Region</th><th scope="col">Income group</th><th class="num" scope="col">SDG Index</th><th scope="col">Profile</th></tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td class="num">{{ row.rank|default:"—" }}</td>
+          <th scope="row"><a href="{% url 'country' row.country.name %}">{{ row.country.flag_emoji }} {{ row.country.name }}</a><br /><span class="muted small">{{ row.country.iso3 }}{% if row.country.capital %} · {{ row.country.capital }}{% endif %}</span></th>
+          <td>{{ row.region|default:"—" }}</td>
+          <td>{{ row.income_group|default:"—" }}</td>
+          <td class="num">{{ row.score|display_number }}</td>
+          <td>
+            <a href="{% url 'country' row.country.name %}">Overview</a> ·
+            <a href="{% url 'country_section' row.country.name 'economy' %}">Economy</a> ·
+            <a href="{% url 'country_section' row.country.name 'environment' %}">Environment</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6"><div class="empty-state">No countries match these filters.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "intelligence/_pagination.html" %}
+  <p class="source-note">Rank and score come from the published SDSN Sustainable Development Report 2023. They are not UN indicator observations and are not recalculated here.</p>
+</section>
+{% endblock %}

@@ -32,7 +32,9 @@
   <h2>3. Information We Collect</h2>
   <ul>
     <li><strong>Server Access Logs:</strong> Standard web server connection logs (IP address, user agent, timestamp) retained temporarily for security and anomaly detection.</li>
-    <li><strong>Client Storage:</strong> Minimal session cookies or local preference flags to remember search preferences and theme choices.</li>
+    <li><strong>Client Storage:</strong> Minimal session cookies or local preference flags to remember search preferences, saved report configurations and theme choices.</li>
+    <li><strong>Research assistant queries:</strong> Questions, selected country/goal, retrieved source evidence, answer status and model name may be stored in an internal audit log without account identifiers. Do not submit sensitive personal information. Rate limiting uses a short-lived counter keyed by IP address and is not written to the development database.</li>
+    <li><strong>API requests:</strong> The public API is read-only and does not require an account. Per-IP rate-limit counters are transient.</li>
   </ul>
 
   <h2>4. Contact</h2>

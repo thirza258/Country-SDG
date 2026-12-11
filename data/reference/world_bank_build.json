@@ -1,0 +1,564 @@
+{
+  "generated_at": "2026-12-10T15:43:28.049812+00:00",
+  "source": "World Bank Open Data REST API",
+  "diagnostics": [
+    {
+      "code": "NY.GDP.MKTP.CD",
+      "countries": 166,
+      "observations": 2284,
+      "pages": 1
+    },
+    {
+      "code": "NY.GDP.PCAP.CD",
+      "countries": 166,
+      "observations": 2284,
+      "pages": 1
+    },
+    {
+      "code": "NY.GDP.MKTP.KD.ZG",
+      "countries": 166,
+      "observations": 2268,
+      "pages": 1
+    },
+    {
+      "code": "NY.GDP.PCAP.PP.CD",
+      "countries": 165,
+      "observations": 2258,
+      "pages": 1
+    },
+    {
+      "code": "NY.GDP.MKTP.PP.CD",
+      "countries": 165,
+      "observations": 2258,
+      "pages": 1
+    },
+    {
+      "code": "FP.CPI.TOTL.ZG",
+      "countries": 163,
+      "observations": 2121,
+      "pages": 1
+    },
+    {
+      "code": "SL.UEM.TOTL.ZS",
+      "countries": 166,
+      "observations": 2147,
+      "pages": 1
+    },
+    {
+      "code": "SL.UEM.1524.ZS",
+      "countries": 166,
+      "observations": 2147,
+      "pages": 1
+    },
+    {
+      "code": "SL.TLF.CACT.ZS",
+      "countries": 166,
+      "observations": 2313,
+      "pages": 1
+    },
+    {
+      "code": "SL.TLF.CACT.FE.ZS",
+      "countries": 166,
+      "observations": 2313,
+      "pages": 1
+    },
+    {
+      "code": "SL.TLF.CACT.FM.ZS",
+      "countries": 166,
+      "observations": 2313,
+      "pages": 1
+    },
+    {
+      "code": "SI.POV.DDAY",
+      "countries": 154,
+      "observations": 861,
+      "pages": 1
+    },
+    {
+      "code": "SI.POV.UMIC",
+      "countries": 154,
+      "observations": 861,
+      "pages": 1
+    },
+    {
+      "code": "SI.POV.GINI",
+      "countries": 154,
+      "observations": 861,
+      "pages": 1
+    },
+    {
+      "code": "GC.XPN.TOTL.GD.ZS",
+      "countries": 140,
+      "observations": 1245,
+      "pages": 1
+    },
+    {
+      "code": "GC.DOD.TOTL.GD.ZS",
+      "countries": 97,
+      "observations": 582,
+      "pages": 1
+    },
+    {
+      "code": "NE.RSB.GNFS.ZS",
+      "countries": 159,
+      "observations": 2052,
+      "pages": 1
+    },
+    {
+      "code": "NE.EXP.GNFS.ZS",
+      "countries": 159,
+      "observations": 2052,
+      "pages": 1
+    },
+    {
+      "code": "NE.IMP.GNFS.ZS",
+      "countries": 159,
+      "observations": 2052,
+      "pages": 1
+    },
+    {
+      "code": "BX.KLT.DINV.WD.GD.ZS",
+      "countries": 166,
+      "observations": 2239,
+      "pages": 1
+    },
+    {
+      "code": "GB.XPD.RSDV.GD.ZS",
+      "countries": 140,
+      "observations": 905,
+      "pages": 1
+    },
+    {
+      "code": "IT.NET.USER.ZS",
+      "countries": 166,
+      "observations": 2056,
+      "pages": 1
+    },
+    {
+      "code": "IT.NET.BBND.P2",
+      "countries": 166,
+      "observations": 1599,
+      "pages": 1
+    },
+    {
+      "code": "FX.OWN.TOTL.ZS",
+      "countries": 156,
+      "observations": 285,
+      "pages": 1
+    },
+    {
+      "code": "NV.AGR.TOTL.ZS",
+      "countries": 166,
+      "observations": 2179,
+      "pages": 1
+    },
+    {
+      "code": "NV.IND.TOTL.ZS",
+      "countries": 165,
+      "observations": 2171,
+      "pages": 1
+    },
+    {
+      "code": "NV.SRV.TOTL.ZS",
+      "countries": 165,
+      "observations": 2160,
+      "pages": 1
+    },
+    {
+      "code": "SP.POP.TOTL",
+      "countries": 166,
+      "observations": 2324,
+      "pages": 1
+    },
+    {
+      "code": "SP.POP.GROW",
+      "countries": 166,
+      "observations": 2324,
+      "pages": 1
+    },
+    {
+      "code": "SP.DYN.CBRT.IN",
+      "countries": 166,
+      "observations": 2158,
+      "pages": 1
+    },
+    {
+      "code": "SP.DYN.CDRT.IN",
+      "countries": 166,
+      "observations": 2158,
+      "pages": 1
+    },
+    {
+      "code": "SP.DYN.TFRT.IN",
+      "countries": 166,
+      "observations": 2158,
+      "pages": 1
+    },
+    {
+      "code": "SP.DYN.LE00.IN",
+      "countries": 166,
+      "observations": 2158,
+      "pages": 1
+    },
+    {
+      "code": "SP.DYN.IMRT.IN",
+      "countries": 166,
+      "observations": 2158,
+      "pages": 1
+    },
+    {
+      "code": "SH.DYN.MORT",
+      "countries": 166,
+      "observations": 2158,
+      "pages": 1
+    },
+    {
+      "code": "SH.DYN.NMRT",
+      "countries": 166,
+      "observations": 2158,
+      "pages": 1
+    },
+    {
+      "code": "SH.STA.MMRT",
+      "countries": 166,
+      "observations": 1992,
+      "pages": 1
+    },
+    {
+      "code": "SM.POP.NETM",
+      "countries": 166,
+      "observations": 2324,
+      "pages": 1
+    },
+    {
+      "code": "SM.POP.REFG",
+      "countries": 0,
+      "observations": 0,
+      "pages": 1
+    },
+    {
+      "code": "SP.POP.0014.TO.ZS",
+      "countries": 166,
+      "observations": 2324,
+      "pages": 1
+    },
+    {
+      "code": "SP.POP.1564.TO.ZS",
+      "countries": 166,
+      "observations": 2324,
+      "pages": 1
+    },
+    {
+      "code": "SP.POP.65UP.TO.ZS",
+      "countries": 166,
+      "observations": 2324,
+      "pages": 1
+    },
+    {
+      "code": "SP.POP.DPND",
+      "countries": 166,
+      "observations": 2324,
+      "pages": 1
+    },
+    {
+      "code": "SP.POP.TOTL.FE.ZS",
+      "countries": 166,
+      "observations": 2324,
+      "pages": 1
+    },
+    {
+      "code": "SP.URB.TOTL.IN.ZS",
+      "countries": 166,
+      "observations": 2324,
+      "pages": 1
+    },
+    {
+      "code": "SP.RUR.TOTL.ZS",
+      "countries": 166,
+      "observations": 2324,
+      "pages": 1
+    },
+    {
+      "code": "EN.POP.DNST",
+      "countries": 166,
+      "observations": 2113,
+      "pages": 1
+    },
+    {
+      "code": "SP.DYN.CONU.ZS",
+      "countries": 156,
+      "observations": 390,
+      "pages": 1
+    },
+    {
+      "code": "SH.STA.BRTC.ZS",
+      "countries": 164,
+      "observations": 818,
+      "pages": 1
+    },
+    {
+      "code": "UNDP.HDI.XD",
+      "countries": 0,
+      "observations": 0,
+      "pages": 1
+    },
+    {
+      "code": "SE.ADT.LITR.ZS",
+      "countries": 138,
+      "observations": 475,
+      "pages": 1
+    },
+    {
+      "code": "SE.ADT.1524.LT.ZS",
+      "countries": 140,
+      "observations": 535,
+      "pages": 1
+    },
+    {
+      "code": "SE.PRM.ENRR",
+      "countries": 165,
+      "observations": 1673,
+      "pages": 1
+    },
+    {
+      "code": "SE.SEC.ENRR",
+      "countries": 164,
+      "observations": 1451,
+      "pages": 1
+    },
+    {
+      "code": "SE.TER.ENRR",
+      "countries": 162,
+      "observations": 1386,
+      "pages": 1
+    },
+    {
+      "code": "SE.PRM.CMPT.ZS",
+      "countries": 157,
+      "observations": 1316,
+      "pages": 1
+    },
+    {
+      "code": "SE.SEC.CMPT.LO.ZS",
+      "countries": 158,
+      "observations": 1234,
+      "pages": 1
+    },
+    {
+      "code": "SE.XPD.TOTL.GD.ZS",
+      "countries": 164,
+      "observations": 1428,
+      "pages": 1
+    },
+    {
+      "code": "SE.ENR.PRSC.FM.ZS",
+      "countries": 162,
+      "observations": 1038,
+      "pages": 1
+    },
+    {
+      "code": "SH.XPD.CHEX.GD.ZS",
+      "countries": 166,
+      "observations": 1662,
+      "pages": 1
+    },
+    {
+      "code": "SH.XPD.CHEX.PC.CD",
+      "countries": 166,
+      "observations": 1659,
+      "pages": 1
+    },
+    {
+      "code": "SH.UHC.SRVS.CV.XD",
+      "countries": 0,
+      "observations": 0,
+      "pages": 1
+    },
+    {
+      "code": "SH.MED.BEDS.ZS",
+      "countries": 165,
+      "observations": 1337,
+      "pages": 1
+    },
+    {
+      "code": "SH.H2O.BASW.ZS",
+      "countries": 165,
+      "observations": 1792,
+      "pages": 1
+    },
+    {
+      "code": "SH.STA.BASS.ZS",
+      "countries": 165,
+      "observations": 1777,
+      "pages": 1
+    },
+    {
+      "code": "EG.ELC.ACCS.ZS",
+      "countries": 166,
+      "observations": 1999,
+      "pages": 1
+    },
+    {
+      "code": "SN.ITK.DEFC.ZS",
+      "countries": 155,
+      "observations": 1538,
+      "pages": 1
+    },
+    {
+      "code": "SH.STA.STNT.ZS",
+      "countries": 145,
+      "observations": 433,
+      "pages": 1
+    },
+    {
+      "code": "SH.STA.WAST.ZS",
+      "countries": 146,
+      "observations": 432,
+      "pages": 1
+    },
+    {
+      "code": "SG.GEN.PARL.ZS",
+      "countries": 166,
+      "observations": 1907,
+      "pages": 1
+    },
+    {
+      "code": "SH.STA.SUIC.P5",
+      "countries": 166,
+      "observations": 1328,
+      "pages": 1
+    },
+    {
+      "code": "VC.IHR.PSRC.P5",
+      "countries": 152,
+      "observations": 1238,
+      "pages": 1
+    },
+    {
+      "code": "EN.GHG.CO2.MT.CE.AR5",
+      "countries": 163,
+      "observations": 2119,
+      "pages": 1
+    },
+    {
+      "code": "EN.GHG.ALL.MT.CE.AR5",
+      "countries": 163,
+      "observations": 2119,
+      "pages": 1
+    },
+    {
+      "code": "EN.GHG.CO2.PC.CE.AR5",
+      "countries": 163,
+      "observations": 2119,
+      "pages": 1
+    },
+    {
+      "code": "EG.FEC.RNEW.ZS",
+      "countries": 166,
+      "observations": 1679,
+      "pages": 1
+    },
+    {
+      "code": "EG.ELC.RNEW.ZS",
+      "countries": 166,
+      "observations": 1550,
+      "pages": 1
+    },
+    {
+      "code": "EG.USE.PCAP.KG.OE",
+      "countries": 155,
+      "observations": 1871,
+      "pages": 1
+    },
+    {
+      "code": "AG.LND.FRST.ZS",
+      "countries": 166,
+      "observations": 2113,
+      "pages": 1
+    },
+    {
+      "code": "AG.LND.FRST.K2",
+      "countries": 166,
+      "observations": 2278,
+      "pages": 1
+    },
+    {
+      "code": "ER.PTD.TOTL.ZS",
+      "countries": 166,
+      "observations": 1492,
+      "pages": 1
+    },
+    {
+      "code": "ER.MRN.PTMR.ZS",
+      "countries": 129,
+      "observations": 1159,
+      "pages": 1
+    },
+    {
+      "code": "ER.H2O.FWST.ZS",
+      "countries": 164,
+      "observations": 1676,
+      "pages": 1
+    },
+    {
+      "code": "EN.ATM.PM25.MC.M3",
+      "countries": 166,
+      "observations": 1992,
+      "pages": 1
+    },
+    {
+      "code": "EN.ATM.PM25.MC.ZS",
+      "countries": 166,
+      "observations": 1162,
+      "pages": 1
+    },
+    {
+      "code": "AG.LND.AGRI.ZS",
+      "countries": 166,
+      "observations": 2113,
+      "pages": 1
+    },
+    {
+      "code": "GE.EST",
+      "countries": 0,
+      "observations": 0,
+      "pages": 1
+    },
+    {
+      "code": "RQ.EST",
+      "countries": 0,
+      "observations": 0,
+      "pages": 1
+    },
+    {
+      "code": "RL.EST",
+      "countries": 0,
+      "observations": 0,
+      "pages": 1
+    },
+    {
+      "code": "CC.EST",
+      "countries": 0,
+      "observations": 0,
+      "pages": 1
+    },
+    {
+      "code": "PV.EST",
+      "countries": 0,
+      "observations": 0,
+      "pages": 1
+    },
+    {
+      "code": "VA.EST",
+      "countries": 0,
+      "observations": 0,
+      "pages": 1
+    },
+    {
+      "code": "IQ.SCI.OVRL",
+      "countries": 0,
+      "observations": 0,
+      "pages": 1
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}SDG targets and indicators — Country-SDG{% endblock %}
+{% block description %}The complete SDG target hierarchy: all 169 official targets and their indicators, linked to definitions, units, coverage and observations.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="eyebrow">SDG framework</p>
+  <h1>Targets and indicators</h1>
+  <p class="lede">The 2030 Agenda has 17 goals, 169 targets and a changing set of official indicators. This registry keeps the official hierarchy separate from the SDSN index scores shown on goal pages.</p>
+  <div class="page-head-meta">
+    <span>17 goals</span><span>{{ portal_counts.targets }} targets</span><span>{{ portal_counts.indicators }} indicators</span>
+  </div>
+</section>
+
+<section class="wrap">
+  <nav class="pill-row" aria-label="Jump to goal">
+    {% for group in groups %}<a class="pill" href="#goal-{{ group.goal.number }}">{{ group.goal.number }}. {{ group.goal.title }}</a>{% endfor %}
+  </nav>
+</section>
+
+{% for group in groups %}
+<section class="wrap section" id="goal-{{ group.goal.number }}">
+  <div class="section-head">
+    <div>
+      <h2><span class="dot" style="background: {{ group.goal.color }}"></span><a href="{% url 'goal' group.goal.number %}">Goal {{ group.goal.number }}: {{ group.goal.title }}</a></h2>
+      <p class="muted">{{ group.targets|length }} targets</p>
+    </div>
+    <a class="pill" href="{% url 'goal' group.goal.number %}">Goal dashboard →</a>
+  </div>
+  <div class="panel-grid two">
+    {% for row in group.targets %}
+    <article class="theme-card">
+      <span class="badge">{{ row.target.code }}{% if row.target.target_type == "means_of_implementation" %} · means of implementation{% endif %}</span>
+      <h3><a href="{% url 'target_detail' row.target.code %}">{{ row.target.title|truncatewords:24 }}</a></h3>
+      <p class="meta">{{ row.indicator_count }} indicator{{ row.indicator_count|pluralize }}</p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+
+<section class="wrap panel">
+  <h2>About this registry</h2>
+  <p>
+    Target and indicator names are imported from the official UN SDG framework. The platform retains the official
+    indicator codes and links each one to its metadata. Not every indicator has observations for every country;
+    coverage is shown on each indicator page and on the <a href="{% url 'data_quality' %}">data-quality dashboard</a>.
+  </p>
+  <p class="source-note">Source: UN SDG Global Database, goal/target/indicator framework. Tier classifications reflect the API release used at build time.</p>
+</section>
+{% endblock %}

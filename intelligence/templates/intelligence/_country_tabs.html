@@ -1,0 +1,5 @@
+<nav class="country-tabs" aria-label="{{ country.name }} sections">
+  {% for key, label, url in sections %}
+  <a href="{{ url }}"{% if current_section == key %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>

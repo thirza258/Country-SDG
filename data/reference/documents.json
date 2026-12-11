@@ -1,0 +1,149 @@
+{
+  "generated_at": "2026-12-10T15:43:28.049812+00:00",
+  "documents": [
+    {
+      "title": "Sustainable Development Report 2024",
+      "organization": "Sustainable Development Solutions Network (SDSN)",
+      "publication_date": "2024-06-01",
+      "url": "https://www.sdgindex.org/reports/sustainable-development-report-2024/",
+      "document_type": "SDG index report",
+      "summary": "Annual assessment of country progress on the SDGs, including the SDG Index and dashboards. The report is published by SDSN and is not a United Nations publication."
+    },
+    {
+      "title": "The Sustainable Development Goals Report 2024",
+      "organization": "United Nations Statistics Division",
+      "publication_date": "2024-07-01",
+      "url": "https://unstats.un.org/sdgs/report/2024/",
+      "document_type": "Global SDG report",
+      "summary": "The official annual stocktake of global SDG indicator progress, organised by goal and target."
+    },
+    {
+      "title": "World Development Report 2024",
+      "organization": "World Bank",
+      "publication_date": "2024-06-01",
+      "url": "https://www.worldbank.org/en/publication/wdr2024",
+      "document_type": "Development report",
+      "summary": "World Bank flagship report on development policy and the middle-income trap."
+    },
+    {
+      "title": "Human Development Report",
+      "organization": "United Nations Development Programme (UNDP)",
+      "publication_date": null,
+      "url": "https://hdr.undp.org/reports-and-publications",
+      "document_type": "Human development report",
+      "summary": "UNDP's flagship report and the source of the Human Development Index. Consult the publisher for the current edition and date."
+    },
+    {
+      "title": "World Health Statistics",
+      "organization": "World Health Organization (WHO)",
+      "publication_date": null,
+      "url": "https://www.who.int/data/gho/publications/world-health-statistics",
+      "document_type": "Health statistics",
+      "summary": "WHO's annual compilation of health-related SDG indicators and global health statistics."
+    },
+    {
+      "title": "Global Education Monitoring Report",
+      "organization": "UNESCO",
+      "publication_date": null,
+      "url": "https://www.unesco.org/gem-report/en",
+      "document_type": "Education report",
+      "summary": "Independent annual report on education progress, financing and policy, with a dedicated SDG 4 monitoring role."
+    },
+    {
+      "title": "World Employment and Social Outlook",
+      "organization": "International Labour Organization (ILO)",
+      "publication_date": null,
+      "url": "https://www.ilo.org/publications/flagship-reports/world-employment-and-social-outlook",
+      "document_type": "Labour report",
+      "summary": "ILO flagship analysis of employment, unemployment, informality and social trends."
+    },
+    {
+      "title": "The State of Food Security and Nutrition in the World",
+      "organization": "FAO, IFAD, UNICEF, WFP and WHO",
+      "publication_date": null,
+      "url": "https://www.fao.org/publications/sofi",
+      "document_type": "Food security report",
+      "summary": "Annual assessment of hunger, food insecurity and nutrition, including the prevalence of undernourishment."
+    },
+    {
+      "title": "Emissions Gap Report",
+      "organization": "United Nations Environment Programme (UNEP)",
+      "publication_date": null,
+      "url": "https://www.unep.org/resources/emissions-gap-report",
+      "document_type": "Climate report",
+      "summary": "Annual assessment of the gap between pledged emission reductions and the reductions needed under the Paris Agreement."
+    },
+    {
+      "title": "Global Trends: Forced Displacement",
+      "organization": "United Nations High Commissioner for Refugees (UNHCR)",
+      "publication_date": null,
+      "url": "https://www.unhcr.org/global-trends",
+      "document_type": "Displacement report",
+      "summary": "UNHCR's annual statistics on refugees, asylum-seekers, internally displaced people and stateless people."
+    },
+    {
+      "title": "IPCC Sixth Assessment Report: Synthesis Report",
+      "organization": "Intergovernmental Panel on Climate Change (IPCC)",
+      "publication_date": "2023-03-20",
+      "url": "https://www.ipcc.ch/report/ar6/syr/",
+      "document_type": "Climate assessment",
+      "summary": "Synthesis of the physical science, impacts, adaptation and mitigation assessments of the IPCC's sixth cycle."
+    },
+    {
+      "title": "World Energy Outlook",
+      "organization": "International Energy Agency (IEA)",
+      "publication_date": null,
+      "url": "https://www.iea.org/reports/world-energy-outlook",
+      "document_type": "Energy report",
+      "summary": "Annual IEA scenarios and analysis of global energy demand, supply, investment and transitions."
+    },
+    {
+      "title": "World Economic Outlook",
+      "organization": "International Monetary Fund (IMF)",
+      "publication_date": null,
+      "url": "https://www.imf.org/en/Publications/WEO",
+      "document_type": "Macroeconomic report",
+      "summary": "IMF's biannual analysis and projections for the global economy."
+    },
+    {
+      "title": "Development Co-operation Report",
+      "organization": "Organisation for Economic Co-operation and Development (OECD)",
+      "publication_date": null,
+      "url": "https://www.oecd.org/dac/development-co-operation-report/",
+      "document_type": "Development finance report",
+      "summary": "OECD analysis of development assistance, financing and co-operation policies."
+    },
+    {
+      "title": "The State of the World's Children",
+      "organization": "United Nations Children's Fund (UNICEF)",
+      "publication_date": null,
+      "url": "https://www.unicef.org/reports",
+      "document_type": "Child welfare report",
+      "summary": "UNICEF's flagship report on children's rights, health, education and wellbeing."
+    },
+    {
+      "title": "Global Sustainable Development Report",
+      "organization": "United Nations",
+      "publication_date": "2023-09-01",
+      "url": "https://sdgs.un.org/gsdr/gsdr2023",
+      "document_type": "Global assessment",
+      "summary": "The UN's quadrennial science-policy assessment of sustainable development progress and transformations."
+    },
+    {
+      "title": "WHO/UNICEF Joint Monitoring Programme for Water Supply, Sanitation and Hygiene",
+      "organization": "WHO and UNICEF",
+      "publication_date": null,
+      "url": "https://washdata.org/",
+      "document_type": "Data portal",
+      "summary": "The official source of harmonised drinking-water, sanitation and hygiene estimates used for SDG 6."
+    },
+    {
+      "title": "Poverty and Inequality Platform",
+      "organization": "World Bank",
+      "publication_date": null,
+      "url": "https://pip.worldbank.org/",
+      "document_type": "Data portal",
+      "summary": "World Bank platform for international poverty lines, inequality and distributional data."
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load portal %}
+
+{% block title %}Regional intelligence — Country-SDG{% endblock %}
+{% block description %}Regional SDG performance, country membership, goal averages and indicator comparisons across the seven World Bank regions.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="eyebrow">Regional intelligence</p>
+  <h1>Regions</h1>
+  <p class="lede">Compare SDG performance across the seven World Bank regions, with country lists, goal averages, development gaps and data coverage.</p>
+</section>
+
+<section class="wrap">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th scope="col">Region</th><th class="num" scope="col">Countries</th><th class="num" scope="col">Mean SDG Index</th><th scope="col">Highest-scoring country</th><th scope="col"></th></tr></thead>
+      <tbody>
+        {% for region in regions %}
+        <tr>
+          <th scope="row"><a href="{% url 'region_detail' region.slug %}">{{ region.name }}</a></th>
+          <td class="num">{{ region.count }}</td>
+          <td class="num">{{ region.mean|display_number }}</td>
+          <td>{% if region.best %}<a href="{{ region.best.profile_url }}">{{ region.best.country.name }}</a> ({{ region.best.score|display_number }}){% else %}—{% endif %}</td>
+          <td><a href="{% url 'region_detail' region.slug %}">Open →</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5"><div class="empty-state">No regional membership is loaded.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="source-note">Means are unweighted averages of country SDG Index scores from the 2023 report. They are not the SDSN regional aggregates. Membership follows the World Bank regional classification.</p>
+</section>
+
+<section class="wrap section panel-grid two">
+  <a class="theme-card" href="{% url 'income_groups_index' %}"><h3>Income groups</h3><p class="meta">Low, lower-middle, upper-middle and high income, with the same indicator-level comparison.</p><span>Compare income groups →</span></a>
+  <a class="theme-card" href="{% url 'comparison' %}"><h3>Compare countries across regions</h3><p class="meta">Radar, time series, normalised tables and regional benchmarks.</p><span>Open the comparison engine →</span></a>
+</section>
+{% endblock %}

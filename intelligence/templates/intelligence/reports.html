@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% load portal %}
+
+{% block title %}Reports and research workspaces — Country-SDG{% endblock %}
+{% block description %}Generate reproducible country, goal, comparison, region, indicator, 2030 and data-quality reports from verified development data.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="eyebrow">Research workspaces</p>
+  <h1>Generate a report</h1>
+  <p class="lede">Reports are built from the same validated observations as the rest of the platform. Each one includes an executive summary, key statistics, source bibliography, methodology and limitations, and can be exported as CSV, Excel, JSON or PDF.</p>
+</section>
+
+<section class="wrap section panel-grid two">
+  <article class="panel">
+    <div class="panel-head"><h2>New report</h2><p class="muted">Choose a type, then the configuration it needs.</p></div>
+    <form method="post" action="{% url 'report_create' %}">
+      {% csrf_token %}
+      <div class="form-grid">
+        <label>Report type
+          <select name="report_type" id="report-type">
+            {% for key, label in report_types %}<option value="{{ key }}"{% if preselected_type == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </label>
+        <label data-for="country goal progress">Country
+          <select name="country">
+            <option value="">Choose a country</option>
+            {% for country in countries %}<option value="{{ country.iso3 }}"{% if preselected_country == country.name or preselected_country == country.iso3 %} selected{% endif %}>{{ country.name }}</option>{% endfor %}
+          </select>
+        </label>
+        <label data-for="goal">Goal
+          <select name="goal">
+            <option value="">Choose a goal</option>
+            {% for goal in goals %}<option value="{{ goal.number }}"{% if preselected_goal == goal.number|stringformat:"s" %} selected{% endif %}>{{ goal.number }}. {{ goal.title }}</option>{% endfor %}
+          </select>
+        </label>
+        <label data-for="region">Region
+          <select name="region">
+            <option value="">Choose a region</option>
+            {% for region in regions %}<option value="{{ region.name }}">{{ region.name }}</option>{% endfor %}
+          </select>
+        </label>
+        <label data-for="indicator">Indicator
+          <select name="indicator">
+            <option value="">Choose an indicator</option>
+            {% for indicator in indicators %}<option value="{{ indicator.code }}"{% if preselected_indicator == indicator.code %} selected{% endif %}>{{ indicator.code }} — {{ indicator.name|truncatewords:7 }}</option>{% endfor %}
+          </select>
+        </label>
+        <label data-for="comparison">Comparison dimension
+          <select name="dimension">
+            <option value="sdg">SDG Index and all 17 goals</option>
+            <option value="economy">Economy</option>
+            <option value="demographics">Demographics</option>
+            <option value="social">Social development</option>
+            <option value="environment">Environment</option>
+            <option value="governance">Governance</option>
+          </select>
+        </label>
+        <label data-for="comparison">Reference year
+          <select name="year">{% for year in "2023 2022 2021 2020 2019 2018 2015 2010 2005 2000"|cut:" " %}{% endfor %}
+            <option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option><option value="2020">2020</option><option value="2019">2019</option><option value="2018">2018</option><option value="2015">2015</option><option value="2010">2010</option><option value="2005">2005</option><option value="2000">2000</option>
+          </select>
+        </label>
+        <label data-for="comparison">Normalisation
+          <select name="normalise">
+            <option value="raw">Raw values</option>
+            <option value="percentile">Percentile</option>
+            <option value="minmax">Min–max</option>
+            <option value="zscore">Z-score</option>
+            <option value="rank">Rank</option>
+          </select>
+        </label>
+        <label data-for="comparison" style="grid-column:1/-1">Compare countries (select 2–5)
+          <select name="countries" multiple size="7">
+            {% for country in countries %}<option value="{{ country.iso3 }}">{{ country.name }}</option>{% endfor %}
+          </select>
+        </label>
+      </div>
+      <div class="form-actions"><button type="submit">Build report</button><span class="small muted">Saved to this session and shareable by its private link.</span></div>
+    </form>
+  </article>
+
+  <article class="panel">
+    <div class="panel-head"><h2>Saved reports</h2><p class="muted">Reopen or export a report. Configurations are stored; the data is refreshed when the report is opened.</p></div>
+    {% if saved %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th scope="col">Report</th><th scope="col">Type</th><th scope="col">Updated</th><th scope="col"></th></tr></thead>
+        <tbody>
+          {% for report in saved %}
+          <tr>
+            <th scope="row"><a href="{% url 'report_detail' report.token %}">{{ report.title }}</a></th>
+            <td>{{ report.get_report_type_display }}</td>
+            <td>{{ report.updated_at|date:"Y-m-d H:i" }}</td>
+            <td><a href="{% url 'report_export' report.token 'pdf' %}">PDF</a> · <form method="post" action="{% url 'report_delete' report.token %}" style="display:inline">{% csrf_token %}<button type="submit" class="secondary" style="padding:0.1rem 0.4rem;font-size:0.78rem">Delete</button></form></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">No reports saved in this session yet.</div>
+    {% endif %}
+    <p class="source-note">Reports are research aids, not official publications. Cite the original source and include the report's methodology when reusing results.</p>
+  </article>
+</section>
+
+<section class="wrap panel">
+  <h2>What every report contains</h2>
+  <div class="pill-row">
+    <span class="pill">Executive summary</span><span class="pill">Key statistics</span><span class="pill">Charts and tables</span>
+    <span class="pill">Historical trends</span><span class="pill">Comparisons</span><span class="pill">Methodology</span>
+    <span class="pill">Data limitations</span><span class="pill">Source bibliography</span>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const type = document.getElementById("report-type");
+    function update() {
+      const active = type.value;
+      document.querySelectorAll("[data-for]").forEach(function (node) {
+        node.style.display = node.dataset.for.split(" ").indexOf(active) === -1 ? "none" : "";
+      });
+    }
+    type.addEventListener("change", update);
+    update();
+  })();
+</script>
+{% endblock %}

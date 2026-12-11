@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load portal %}
+
+{% block title %}{{ country.name }} — all indicators — Country-SDG{% endblock %}
+{% block description %}Every loaded development indicator for {{ country.name }}, with latest value, year, unit, status and source.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="crumbs"><a href="{% url 'countries_index' %}">Countries</a> <span>/</span> <a href="{% url 'country' country.name %}">{{ country.name }}</a> <span>/</span> Indicators</p>
+  <h1>{{ country.name }}: all indicators</h1>
+  <p class="lede">Search the full indicator registry and open an indicator for its definition, time series, comparisons and provenance.</p>
+  {% include "intelligence/_country_tabs.html" %}
+</section>
+
+<section class="wrap">
+  <form class="filter-bar" method="get">
+    <label class="grow">Search indicators
+      <input type="search" name="q" value="{{ table.filters.search }}" placeholder="e.g. poverty, CO₂, maternal" />
+    </label>
+    <label>Theme
+      <select name="theme">
+        <option value="">All themes</option>
+        {% for key, label, description in themes %}<option value="{{ key }}"{% if table.filters.theme == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Sort
+      <select name="sort">
+        <option value="name"{% if table.filters.sort == "name" %} selected{% endif %}>Name</option>
+        <option value="code"{% if table.filters.sort == "code" %} selected{% endif %}>Code</option>
+        <option value="year"{% if table.filters.sort == "year" %} selected{% endif %}>Latest year</option>
+        <option value="value"{% if table.filters.sort == "value" %} selected{% endif %}>Latest value</option>
+      </select>
+    </label>
+    <button type="submit">Apply</button>
+  </form>
+
+  <div class="flex-between">
+    <p class="muted small">{{ table.total }} indicators. Page {{ table.page }} of {{ table.pages }}.</p>
+    <p class="muted small"><a href="{% url 'explorer' %}?country={{ country.iso3|urlencode }}">Open in data explorer →</a></p>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th scope="col">Indicator</th><th scope="col">Theme</th><th class="num" scope="col">Latest</th><th scope="col">Unit</th><th scope="col">Year</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        {% for row in table.rows %}
+        <tr>
+          <th scope="row"><a href="{{ row.url }}">{{ row.indicator.name }}</a><br /><span class="muted small mono">{{ row.indicator.code }}</span></th>
+          <td>{{ row.indicator.get_theme_display }}</td>
+          <td class="num">{% if row.value is not None %}{{ row.value|display_number:2 }}{% else %}—{% endif %}</td>
+          <td>{{ row.unit|default:"—" }}</td>
+          <td>{{ row.year|default:"—" }}</td>
+          <td>{% if row.status == "no data" %}<span class="badge unavailable">No data</span>{% else %}<span class="badge {{ row.status }}">{{ row.status }}</span>{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6"><div class="empty-state">No indicators match this filter.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "intelligence/_pagination.html" %}
+  <p class="source-note">A dash is missing data, not zero. Status is the source's observation status, preserved from the originating dataset.</p>
+</section>
+{% endblock %}

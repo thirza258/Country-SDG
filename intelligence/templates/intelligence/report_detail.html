@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load portal %}
+
+{% block title %}{{ report.title }} — Country-SDG{% endblock %}
+{% block description %}{{ report.subtitle }}{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="crumbs"><a href="{% url 'report_builder' %}">Reports</a> <span>/</span> {{ report.title }}</p>
+  <div class="flex-between">
+    <div>
+      <h1>{{ report.title }}</h1>
+      <p class="lede">{{ report.subtitle }}</p>
+      <p class="report-meta">Saved {{ saved.created_at|date:"Y-m-d H:i" }} · {{ saved.get_report_type_display }}</p>
+    </div>
+    <div class="pill-row">
+      <a class="pill" href="{% url 'report_export' saved.token 'csv' %}">CSV</a>
+      <a class="pill" href="{% url 'report_export' saved.token 'xlsx' %}">Excel</a>
+      <a class="pill" href="{% url 'report_export' saved.token 'json' %}">JSON</a>
+      <a class="pill" href="{% url 'report_export' saved.token 'pdf' %}">PDF</a>
+      <button type="button" class="secondary" onclick="window.print()">Print</button>
+    </div>
+  </div>
+</section>
+
+<section class="wrap report-body">
+  {% for section in report.sections %}
+  <article class="report-section">
+    <h2>{{ section.heading }}</h2>
+    {% for paragraph in section.paragraphs %}
+      {% if paragraph %}<p>{{ paragraph }}</p>{% endif %}
+    {% endfor %}
+    {% if section.stats %}
+    <div class="report-stats">
+      {% for stat in section.stats %}
+      <div class="report-stat"><b>{% if stat.value is not None %}{{ stat.value }}{% else %}—{% endif %}</b><span>{{ stat.label }}{% if stat.note %} · {{ stat.note }}{% endif %}</span></div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if section.table %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr>{% for header in section.table.headers %}<th scope="col">{{ header }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for row in section.table.rows %}
+          <tr>{% for cell in row %}<td>{% if cell is not None %}{{ cell }}{% else %}—{% endif %}</td>{% endfor %}</tr>
+          {% empty %}
+          <tr><td colspan="{{ section.table.headers|length }}"><div class="empty-state">No rows available.</div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+    {% if section.bars %}
+    <ul class="bar-list">
+      {% for bar in section.bars %}<li><span>{{ bar.label }}</span><span class="bar-track"><span class="bar-fill" style="width: {{ bar.width }}%"></span></span><span>{{ bar.value }}</span></li>{% endfor %}
+    </ul>
+    {% endif %}
+  </article>
+  {% empty %}
+  <div class="empty-state">This report has no sections.</div>
+  {% endfor %}
+</section>
+
+<section class="wrap panel">
+  <h2>Report configuration</h2>
+  <pre class="mono small" style="white-space:pre-wrap">{{ saved.config }}</pre>
+  <p class="source-note">Reports are generated from the platform's current validated data. Reopening a saved report refreshes the figures; the configuration is what is saved, not a frozen copy. Cite the original sources in the bibliography.</p>
+</section>
+{% endblock %}

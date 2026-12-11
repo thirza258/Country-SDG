@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load portal %}
+
+{% block title %}2030 progress tracker — Country-SDG{% endblock %}
+{% block description %}Track progress toward 2030 for official SDG indicators and the SDSN index, with transparent projections, required rates and data-sufficiency checks.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="eyebrow">Forward-looking intelligence</p>
+  <h1>2030 progress tracker</h1>
+  <p class="lede">Latest observations, defined reference targets, historical and required rates of progress, and transparent projections. Projections are never shown as observations.</p>
+  <form class="filter-bar" method="get" style="margin-top:0.8rem">
+    <label class="grow">Open a country's 2030 progress
+      <select name="country" onchange="this.form.submit()">
+        <option value="">Choose a country</option>
+        {% for country in countries %}<option value="{{ country.iso3 }}">{{ country.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit">Open country tracker</button>
+  </form>
+</section>
+
+<section class="wrap">
+  <div class="stat-grid">
+    <div class="kpi"><span class="kpi-value">{{ totals.indicators }}</span><span class="kpi-label">Indicators tracked with data</span></div>
+    <div class="kpi"><span class="kpi-value">{{ totals.achieved }}</span><span class="kpi-label">Country–indicator pairs already at target</span></div>
+    <div class="kpi"><span class="kpi-value">{{ totals.on_track }}</span><span class="kpi-label">Projected to reach target</span></div>
+    <div class="kpi"><span class="kpi-value">{{ totals.off_track }}</span><span class="kpi-label">Projected to miss target</span></div>
+    <div class="kpi"><span class="kpi-value">{{ totals.insufficient_data }}</span><span class="kpi-label">Insufficient data for a projection</span></div>
+    <div class="kpi"><span class="kpi-value">{{ totals.no_target }}</span><span class="kpi-label">No official numeric target</span></div>
+  </div>
+  <p class="source-note">Counts are country–indicator pairs across the tracker's {{ totals.indicators }} indicator{{ totals.indicators|pluralize }}. They are not a global success rate.</p>
+</section>
+
+<section class="wrap section panel">
+  <div class="panel-head">
+    <h2>Indicator-level tracking</h2>
+    <p class="muted">Each row aggregates the countries with a loaded series. Open an indicator for its country table and method.</p>
+  </div>
+  <div class="table-wrap" style="max-height:46rem;overflow:auto">
+    <table class="data-table">
+      <thead>
+        <tr><th scope="col">Indicator</th><th class="num" scope="col">Target</th><th class="num" scope="col">Countries</th><th class="num" scope="col">On track</th><th class="num" scope="col">Off track</th><th class="num" scope="col">Insufficient</th><th class="num" scope="col">No target</th><th class="num" scope="col">Latest median</th><th class="num" scope="col">2030 median projection</th></tr>
+      </thead>
+      <tbody>
+        {% for summary in summaries %}
+        <tr>
+          <th scope="row"><a href="{% url 'indicator_detail' summary.indicator.code %}">{{ summary.indicator.code }} — {{ summary.indicator.name|truncatewords:9 }}</a><br /><span class="muted small">{{ summary.indicator.unit }} · {{ summary.indicator.framework }}</span></th>
+          <td class="num">{{ summary.indicator.target_value|display_number:2 }}{% if summary.indicator.target_year %}<br /><span class="muted small">{{ summary.indicator.target_year }}</span>{% endif %}</td>
+          <td class="num">{{ summary.countries }}</td>
+          <td class="num up">{{ summary.statuses.on_track }}</td>
+          <td class="num down">{{ summary.statuses.off_track }}</td>
+          <td class="num muted">{{ summary.statuses.insufficient_data }}</td><td class="num muted">{{ summary.statuses.no_target }}</td>
+          <td class="num">{{ summary.latest_median|display_number:2 }}</td>
+          <td class="num">{{ summary.projected_median|display_number:2 }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9"><div class="empty-state">No tracker indicators are loaded.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">
+    “On track” means the linear projection meets the reference target; it is not a probability and not an official assessment.
+    A probability appears only on pages where the model uncertainty can be estimated. Indicators without an official numeric
+    target are excluded from this tracker rather than given a fabricated threshold.
+  </p>
+</section>
+
+<section class="wrap panel">
+  <h2>How to read the tracker</h2>
+  <ul>
+    <li>Latest observation is the most recent stored value from the indicator's primary source.</li>
+    <li>The reference target is listed on the indicator page with its source. Where SDG text has no numeric threshold, no target is invented.</li>
+    <li>Required rate is the annual change needed from the latest observation to the target year.</li>
+    <li>Historical rate is the observed annual change since the 2015 baseline, in the indicator's direction of progress.</li>
+    <li>Sparse, irregular or methodologically inconsistent series are marked insufficient instead of being projected.</li>
+  </ul>
+  <p><a href="{% url 'methodology' %}">Forecasting methodology and limitations →</a></p>
+</section>
+{% endblock %}

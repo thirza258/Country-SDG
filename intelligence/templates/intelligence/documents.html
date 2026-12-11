@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load portal %}
+
+{% block title %}Research library — Country-SDG{% endblock %}
+{% block description %}Official development reports, statistical publications and country data portals, with issuing organisation, publication date and source links.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="eyebrow">Research library</p>
+  <h1>Official reports and data portals</h1>
+  <p class="lede">Links to the publishers of the data and analysis used on this platform. Summaries are indicative; the original publication remains authoritative.</p>
+</section>
+
+<section class="wrap">
+  <form class="filter-bar" method="get">
+    <label class="grow">Search
+      <input type="search" name="q" value="{{ filters.q }}" placeholder="e.g. health, poverty, climate" />
+    </label>
+    <label>Organisation
+      <select name="organization">
+        <option value="">All organisations</option>
+        {% for organization in organizations %}<option value="{{ organization }}"{% if filters.organization == organization %} selected{% endif %}>{{ organization }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Document type
+      <select name="type">
+        <option value="">All types</option>
+        {% for type in document_types %}<option value="{{ type }}"{% if filters.type == type %} selected{% endif %}>{{ type }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Country
+      <input type="text" name="country" value="{{ filters.country }}" placeholder="Country name or ISO3" />
+    </label>
+    <button type="submit">Apply</button>
+  </form>
+
+  <p class="muted small">{{ total }} document{{ total|pluralize }} · page {{ meta.page }} of {{ meta.pages }}</p>
+
+  <div class="search-groups">
+    {% for document in rows %}
+    <article class="panel" id="doc-{{ document.pk }}">
+      <div class="flex-between">
+        <div>
+          <span class="badge">{{ document.document_type|default:"Document" }}</span>
+          <h2 style="margin-top:0.35rem"><a href="{{ document.url }}" target="_blank" rel="noopener noreferrer">{{ document.title }} ↗</a></h2>
+          <p class="muted small">{{ document.organization }}{% if document.publication_date %} · {{ document.publication_date }}{% endif %}{% if document.country %} · {{ document.country.name }}{% endif %}</p>
+        </div>
+      </div>
+      {% if document.summary %}<p>{{ document.summary }}</p>{% endif %}
+      <p class="source-note">Publisher: {{ document.organization }} · <a href="{{ document.url }}">Open original source</a></p>
+    </article>
+    {% empty %}
+    <div class="empty-state">No documents match these filters.</div>
+    {% endfor %}
+  </div>
+  {% include "intelligence/_pagination.html" %}
+</section>
+{% endblock %}

@@ -90,6 +90,7 @@ def robots(request):
         f"{ai_agents}\n"
         f"Host: https://sdg.nevatal.id\n"
         f"Sitemap: {sitemap_url}\n"
+        f"Sitemap: {request.build_absolute_uri(reverse('intelligence_sitemap'))}\n"
         "Agentmap: https://sdg.nevatal.id/.well-known/ai-catalog.json\n",
         content_type="text/plain; charset=utf-8",
     )
@@ -153,12 +154,31 @@ def country(request, country_name):
     cached_commentary = cache.get(f"sdg_ai_{safe_name}")
     cached_news = cache.get(f"sdg_news_{safe_name}_6")
 
+    country_db = None
+    country_latest_update = None
+    try:
+        from django.db.models import Max
+
+        from intelligence.models import Observation
+        from intelligence.services import catalog as intelligence_catalog
+
+        country_db = intelligence_catalog.get_country(profile["name"])
+        if country_db is not None:
+            country_latest_update = (
+                Observation.objects.filter(country=country_db)
+                .aggregate(latest=Max("retrieved_at"))["latest"]
+            )
+    except Exception:
+        country_db = None
+
     return render(
         request,
         "country.html",
         {
             **_shell("country"),
             "profile": profile,
+            "country_db": country_db,
+            "country_latest_update": country_latest_update,
             "chart_data": chart_data,
             "commentary": cached_commentary,
             "news": cached_news,
@@ -221,10 +241,20 @@ def goal(request, number):
         ],
     }
 
+    extended = None
+    try:
+        from intelligence.services.goals import goal_detail as extended_goal_detail
+
+        extended = extended_goal_detail(number)
+    except Exception:
+        # The expanded registry requires its migration/seed.  The published
+        # goal page must keep working even if that app has not been migrated.
+        extended = None
+
     return render(
         request,
         "goal.html",
-        {**_shell("goals"), "detail": detail, "chart_data": chart_data},
+        {**_shell("goals"), "detail": detail, "extended": extended, "chart_data": chart_data},
     )
 
 
@@ -256,14 +286,25 @@ def not_found(request, exception=None):
 def healthz(request):
     """Liveness probe: confirms the CSVs parsed and the site can answer."""
     data = analytics.get_dataset()
-    return JsonResponse(
-        {
-            "status": "ok",
-            "countries": len(data.countries),
-            "aggregates": len(data.aggregates),
-            "years": [data.first_year, data.latest_year],
+    payload = {
+        "status": "ok",
+        "countries": len(data.countries),
+        "aggregates": len(data.aggregates),
+        "years": [data.first_year, data.latest_year],
+    }
+    try:
+        from intelligence.models import DataSource, Indicator, Observation
+
+        payload["catalog"] = {
+            "indicators": Indicator.objects.count(),
+            "observations": Observation.objects.count(),
+            "sources": DataSource.objects.count(),
         }
-    )
+    except Exception:
+        # The legacy site is still alive if the expanded catalogue has not
+        # been migrated; the expanded pages will be unavailable until it is.
+        payload["catalog"] = {"status": "unavailable"}
+    return JsonResponse(payload)
 
 
 def country_api(request, country_name):

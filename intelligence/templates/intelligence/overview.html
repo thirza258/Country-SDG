@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+{% load static portal %}
+
+{% block title %}Global development overview — Country-SDG{% endblock %}
+{% block description %}A global dashboard for the Sustainable Development Goals: country rankings, regional and income-group performance, data availability, historical progress and a selectable world map.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="eyebrow">Global overview</p>
+  <h1>Where the world stands on sustainable development</h1>
+  <p class="lede">
+    Explore published SDG Index scores, official UN indicator observations, regional and income-group
+    patterns, and the gaps in the data. Every figure links back to its source and observation year.
+  </p>
+  <div class="page-head-meta">
+    <span>{{ counts.countries }} countries</span>
+    <span>{{ counts.indicators }} indicators catalogued</span>
+    <span>{{ counts.targets }} official targets</span>
+    <span>Latest observation: {{ counts.latest_year }}</span>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="stat-grid">
+    <div class="kpi">
+      <span class="kpi-value">{{ summary.world_score }}</span>
+      <span class="kpi-label">World SDG Index, {{ summary.report_year }}</span>
+      <span class="kpi-note">{{ summary.world_change_since_baseline|signed }} pts since {{ summary.baseline_year }}</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-value">{{ summary.global_mean }}</span>
+      <span class="kpi-label">Average country score</span>
+      <span class="kpi-note">unweighted mean of {{ summary.country_count }} countries</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-value">{{ coverage.recent_pct }}%</span>
+      <span class="kpi-label">Indicators with a recent observation</span>
+      <span class="kpi-note">{{ coverage.indicators_recent }} of {{ coverage.total_indicators }}, last five years</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-value">{{ improving_count }}<small> / {{ declining_count }}</small></span>
+      <span class="kpi-label">Countries improving / declining</span>
+      <span class="kpi-note">SDG Index change since {{ summary.baseline_year }}</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-value">{{ counts.observations|display_number:0 }}</span>
+      <span class="kpi-label">Stored observations</span>
+      <span class="kpi-note">{{ counts.sources }} registered sources</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-value">{{ world_goals_down|length }}</span>
+      <span class="kpi-label">SDGs deteriorating globally</span>
+      <span class="kpi-note">since {{ summary.baseline_year }}, world aggregate</span>
+    </div>
+  </div>
+</section>
+
+<section class="wrap section">
+  <div class="section-head">
+    <div>
+      <h2>Interactive world map</h2>
+      <p class="muted">Change the data layer, then select a country to open its full profile.</p>
+    </div>
+    <form method="get" class="filter-bar" style="margin:0">
+      <label>Map layer
+        <select name="layer" onchange="this.form.submit()">
+          <optgroup label="Overall performance">
+            {% for option in layers.base %}
+            <option value="{{ option.value }}"{% if option.value == map.layer %} selected{% endif %}>{{ option.label }}</option>
+            {% endfor %}
+          </optgroup>
+          <optgroup label="Individual SDG goals">
+            {% for option in layers.goals %}
+            <option value="{{ option.value }}"{% if option.value == map.layer %} selected{% endif %}>{{ option.label }}</option>
+            {% endfor %}
+          </optgroup>
+          <optgroup label="Indicators with observations">
+            {% for option in layers.indicators %}
+            <option value="{{ option.value }}"{% if option.value == map.layer %} selected{% endif %}>{{ option.label }}</option>
+            {% endfor %}
+          </optgroup>
+        </select>
+      </label>
+      <button type="submit" class="secondary">Show layer</button>
+    </form>
+  </div>
+
+  <div class="map-panel">
+    <div class="flex-between">
+      <p class="eyebrow mb-0">{{ map.label }}</p>
+      <span class="badge">{{ map.unit|default:"unit varies" }}</span>
+    </div>
+    <svg class="world-map" viewBox="0 0 900 365" role="img" aria-label="{{ map.label }} world map">
+      <title>{{ map.label }}</title>
+      <g class="map-graticule" aria-hidden="true">
+        <path d="M0 62.5H900 M0 137.5H900 M0 212.5H900 M0 287.5H900 M150 0V365 M300 0V365 M450 0V365 M600 0V365 M750 0V365" />
+      </g>
+      {% for feature in map.features %}
+      {% if feature.url %}<a href="{{ feature.url }}" data-map-country="{{ feature.code }}" aria-label="{{ feature.name }}: {{ feature.display }}">{% endif %}
+        <path class="map-country" data-name="{{ feature.name }}" data-value="{{ feature.display }}" d="{{ feature.path }}" fill="{{ feature.fill }}"><title>{{ feature.name }}: {{ feature.display }}</title></path>
+      {% if feature.url %}</a>{% endif %}
+      {% endfor %}
+    </svg>
+    <div class="map-tooltip" id="map-tooltip" aria-live="polite">Point to a country to see its value.</div>
+    <div class="map-legend">
+      <span class="scale">
+        {% for color in map.legend.palette %}<i style="background: {{ color }}"></i>{% endfor %}
+      </span>
+      {% for label in map.legend.labels %}<span>{{ label }}</span>{% endfor %}
+      <span class="missing"><i></i>No data</span>
+      <span class="muted">{{ map.legend.range }}</span>
+    </div>
+    <p class="source-note">
+      {% if map.layer == "index" %}SDSN Sustainable Development Report {{ summary.report_year }}. Scores are published composite indices, not UN indicator observations.
+      {% elif map.layer == "trend" %}Change in the published SDSN SDG Index between {{ summary.baseline_year }} and {{ summary.latest_year }}.
+      {% elif map.layer == "availability" or map.layer == "freshness" %}Calculated by this platform from stored observations. A missing observation is not a zero.
+      {% elif map.layer == "region" or map.layer == "income" %}Unweighted mean of country SDG Index scores within the group. Group membership is recorded with its classification year.
+      {% else %}Values are official UN SDG observations or World Bank indicators, in their published units and observation years.{% endif %}
+    </p>
+  </div>
+</section>
+
+<section class="wrap section panel-grid two">
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Distribution of country scores</h2>
+      <p class="muted">SDG Index, {{ summary.report_year }} report. Nine-point buckets.</p>
+    </div>
+    <div class="distribution" role="img" aria-label="Distribution of SDG Index scores by ten-point bucket">
+      {% for bucket in distribution %}
+      <div class="bar">
+        <i style="height: {{ bucket.count|percent_of:max_bucket }}%"></i>
+        <span>{{ bucket.low }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="table-note">{{ max_bucket }} countries in the largest bucket. Hover the country rankings for exact values.</p>
+  </article>
+
+  <article class="panel">
+    <div class="panel-head">
+      <h2>World progress since 2000</h2>
+      <p class="muted">The published world aggregate, not an average of country scores.</p>
+    </div>
+    <figure class="chart" data-chart="world-trend" data-height="230"></figure>
+  </article>
+</section>
+
+<section class="wrap section panel-grid two">
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Regional performance</h2>
+      <p class="muted">Unweighted mean of country scores, not the SDSN regional aggregate.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th scope="col">Region</th><th class="num" scope="col">Countries</th><th class="num" scope="col">Mean score</th><th scope="col">Highest</th></tr></thead>
+        <tbody>
+          {% for region in regions %}
+          <tr>
+            <th scope="row"><a href="{% url 'region_detail' region.slug %}">{{ region.name }}</a></th>
+            <td class="num">{{ region.count }}</td>
+            <td class="num">{{ region.mean|display_number }}</td>
+            <td>{% if region.best %}<a href="{{ region.best.profile_url }}">{{ region.best.country.name }}</a> ({{ region.best.score|display_number }}){% else %}—{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note"><a href="{% url 'regions_index' %}">Open regional intelligence →</a></p>
+  </article>
+
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Income groups</h2>
+      <p class="muted">World Bank classification, recorded with its effective year. Published aggregate and country mean are distinct.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th scope="col">Group</th><th class="num" scope="col">Countries</th><th class="num" scope="col">Country mean</th><th class="num" scope="col">Published aggregate</th></tr></thead>
+        <tbody>
+          {% for group in income_groups %}
+          <tr>
+            <th scope="row"><a href="{% url 'income_detail' group.slug %}">{{ group.name }}</a></th>
+            <td class="num">{{ group.countries }}</td>
+            <td class="num">{{ group.mean|display_number }}</td>
+            <td class="num">{{ group.published|display_number }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">The published aggregate uses the report's weighting; the country mean does not.</p>
+  </article>
+</section>
+
+<section class="wrap section panel">
+  <div class="panel-head">
+    <h2>SDG progress heatmap</h2>
+    <p class="muted">Regional mean goal score, {{ summary.report_year }} report. Darker is closer to target.</p>
+  </div>
+  <div class="heatmap-wrap">
+    <table class="heatmap">
+      <thead>
+        <tr><th class="row-head" scope="col">Region</th>
+          {% for goal in platform_goals %}<th scope="col" title="{{ goal.title }}">{{ goal.number }}</th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in heatmap %}
+        <tr>
+          <th class="row-head" scope="row">{{ row.region }}</th>
+          {% for cell in row.values %}
+          <td class="heat-cell{% if cell.value is None %} empty{% endif %}" style="background: {{ cell.value|heat_color }};{% if cell.value and cell.value >= 80 %} color:#fff{% endif %}" title="Goal {{ cell.goal }}: {% if cell.value is not None %}{{ cell.value }}{% else %}no data{% endif %}">{% if cell.value is not None %}{{ cell.value }}{% else %}–{% endif %}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="heatmap-legend"><span>0</span><span style="display:flex"><i style="background:#dcecf4"></i><i style="background:#afd4e6"></i><i style="background:#78b4d1"></i><i style="background:#398db5"></i><i style="background:#00689d"></i></span><span>100</span><span class="muted">· empty = not assessed</span></div>
+</section>
+
+<section class="wrap section panel-grid two">
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Largest improvements since {{ summary.baseline_year }}</h2>
+      <p class="muted">SDG Index points, country level.</p>
+    </div>
+    {% if strongest_movers %}
+    <ol class="league">
+      {% for row in strongest_movers %}
+      <li><span class="league-rank">{{ forloop.counter }}</span><a href="{% url 'country' row.country %}">{{ row.country }}</a><span class="league-region">{{ row.first }} → {{ row.last }}</span><b class="up">+{{ row.change }}</b></li>
+      {% endfor %}
+    </ol>
+    {% else %}<p class="muted">No movement data.</p>{% endif %}
+  </article>
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Largest declines since {{ summary.baseline_year }}</h2>
+      <p class="muted">Where the published index fell, not where data is missing.</p>
+    </div>
+    {% if weakest_movers %}
+    <ol class="league">
+      {% for row in weakest_movers %}
+      <li><span class="league-rank">{{ forloop.counter }}</span><a href="{% url 'country' row.country %}">{{ row.country }}</a><span class="league-region">{{ row.first }} → {{ row.last }}</span><b class="down">{{ row.change }}</b></li>
+      {% endfor %}
+    </ol>
+    {% else %}<p class="muted">No declining countries in this comparison.</p>{% endif %}
+  </article>
+</section>
+
+<section class="wrap section panel">
+  <div class="panel-head">
+    <h2>Countries with the strongest and weakest recent progress</h2>
+    <p class="muted">Use the country directory for the full table and every indicator.</p>
+  </div>
+  <div class="panel-grid two">
+    <div>
+      <h3 class="subhead">Strongest recent movers</h3>
+      <ol class="league">
+        {% for row in summary.improved %}
+        <li><span class="league-rank">{{ forloop.counter }}</span><a href="{% url 'country' row.country %}">{{ row.country }}</a><span class="league-region">{{ row.since }}–{{ summary.latest_year }}</span><b class="up">+{{ row.change }}</b></li>
+        {% endfor %}
+      </ol>
+    </div>
+    <div>
+      <h3 class="subhead">Weakest recent movers</h3>
+      <ol class="league">
+        {% for row in summary.declined %}
+        <li><span class="league-rank">{{ forloop.counter }}</span><a href="{% url 'country' row.country %}">{{ row.country }}</a><span class="league-region">{{ summary.baseline_year }}–{{ summary.latest_year }}</span><b class="down">{{ row.change }}</b></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="wrap section">
+  <div class="panel-grid">
+    <a class="theme-card" href="{% url 'countries_index' %}"><h3>Country intelligence</h3><p class="meta">Open economy, demographics, social, environment and governance profiles for {{ counts.countries }} countries.</p><span>Explore countries →</span></a>
+    <a class="theme-card" href="{% url 'comparison' %}"><h3>Compare countries</h3><p class="meta">Radar, time series and normalised tables for up to five countries.</p><span>Compare →</span></a>
+    <a class="theme-card" href="{% url 'explorer' %}"><h3>Data explorer</h3><p class="meta">{{ counts.observations|display_number:0 }} observations with provenance, filters and CSV/XLSX/JSON/PDF export.</p><span>Explore the data →</span></a>
+    <a class="theme-card" href="{% url 'progress_2030' %}"><h3>2030 progress tracker</h3><p class="meta">Transparent projections, required rates of progress and scenario analysis.</p><span>Track progress →</span></a>
+    <a class="theme-card" href="{% url 'research_index' %}"><h3>Research assistant</h3><p class="meta">Ask questions grounded in verified observations, with citations and limitations.</p><span>Start a research question →</span></a>
+    <a class="theme-card" href="{% url 'methodology' %}"><h3>Methodology and trust</h3><p class="meta">How scores are calculated, how missing values are treated and why the measurement systems stay separate.</p><span>Read the methodology →</span></a>
+  </div>
+</section>
+
+{{ chart_data|json_script:"chart-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/charts.js' %}"></script>
+<script>
+  (function () {
+    const data = JSON.parse(document.getElementById("chart-data").textContent);
+    SDGCharts.lineChart(document.querySelector('[data-chart="world-trend"]'), data.trend);
+    const tooltip = document.getElementById("map-tooltip");
+    document.querySelectorAll(".map-country").forEach(function (path) {
+      path.addEventListener("pointerenter", function () {
+        tooltip.innerHTML = "<strong>" + path.dataset.name + "</strong> — " + path.dataset.value;
+      });
+      path.addEventListener("pointerleave", function () {
+        tooltip.textContent = "Point to a country to see its value.";
+      });
+    });
+  })();
+</script>
+{% endblock %}

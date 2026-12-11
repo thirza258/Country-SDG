@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% load static portal %}
+
+{% block title %}{{ country.name }} — historical trends — Country-SDG{% endblock %}
+{% block description %}Historical SDG and indicator trends for {{ country.name }}, including change since 2000 and 2015, five- and ten-year changes, and structural breaks where data supports them.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="crumbs"><a href="{% url 'countries_index' %}">Countries</a> <span>/</span> <a href="{% url 'country' country.name %}">{{ country.name }}</a> <span>/</span> Historical trends</p>
+  <h1>{{ country.name }}: how the numbers have changed</h1>
+  <p class="lede">Published SDSN index history and long-running indicator series. Missing years are not interpolated.</p>
+  {% include "intelligence/_country_tabs.html" %}
+</section>
+
+{% if sdg %}
+<section class="wrap panel">
+  <div class="panel-head">
+    <h2>SDG Index, {{ sdg.index_first_year }}–{{ sdg.index_latest_year }}</h2>
+    <p class="muted">The published 2000–2022 series, compared with the regional and world series. The 2023 report headline is shown on the SDG profile and is a separate edition.</p>
+  </div>
+  <figure class="chart" data-chart="history-trend" data-height="320"></figure>
+  <div class="stat-grid">
+    <div class="kpi"><span class="kpi-value">{{ sdg.index_change|signed }}</span><span class="kpi-label">Change since {{ sdg.index_first_year }}</span></div>
+    <div class="kpi"><span class="kpi-value">{{ sdg.index_change_since_baseline|signed }}</span><span class="kpi-label">Change since {{ sdg.baseline_year }}</span></div>
+    <div class="kpi"><span class="kpi-value">{{ sdg.index_latest_score }}</span><span class="kpi-label">Latest series value, {{ sdg.index_latest_year }}</span></div>
+    <div class="kpi"><span class="kpi-value">{{ sdg.snapshot.score }}</span><span class="kpi-label">{{ sdg.snapshot.label }}</span></div>
+  </div>
+</section>
+
+<section class="wrap section panel">
+  <div class="panel-head">
+    <h2>Goal-level history</h2>
+    <p class="muted">Change is calculated only where both years have a published score. Not all goals are assessed for every country.</p>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th scope="col">Goal</th><th class="num" scope="col">2000</th><th class="num" scope="col">2015</th><th class="num" scope="col">2022</th><th class="num" scope="col">Change 2015–2022</th><th class="num" scope="col">Change 2000–2022</th></tr></thead>
+      <tbody>
+        {% for row in goal_history %}
+        <tr>
+          <th scope="row"><a href="{% url 'goal' row.goal.number %}">{{ row.goal.number }}. {{ row.goal.title }}</a></th>
+          <td class="num">{{ row.goal.first_year_score|display_number }}</td>
+          <td class="num">{{ row.goal.baseline_score|display_number }}</td>
+          <td class="num">{{ row.goal.latest_score|display_number }}</td>
+          <td class="num {% if row.goal.change_since_baseline > 0 %}up{% elif row.goal.change_since_baseline < 0 %}down{% endif %}">{{ row.goal.change_since_baseline|signed }}</td>
+          <td class="num {% if row.goal.change > 0 %}up{% elif row.goal.change < 0 %}down{% endif %}">{{ row.goal.change|signed }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% else %}
+<div class="wrap"><div class="empty-state">No SDSN index history is available for this country.</div></div>
+{% endif %}
+
+<section class="wrap section panel">
+  <div class="panel-head">
+    <h2>Indicator history</h2>
+    <p class="muted">The longest-running indicator series available for {{ country.name }}. Open any indicator for its full series and methodology.</p>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th scope="col">Indicator</th><th class="num" scope="col">Latest</th><th class="num" scope="col">5-year change</th><th class="num" scope="col">Since 2015</th><th class="num" scope="col">Observations</th><th scope="col">Trend</th></tr></thead>
+      <tbody>
+        {% for entry in indicator_history %}
+        <tr>
+          <th scope="row"><a href="{{ entry.url }}">{{ entry.indicator.name }}</a><br /><span class="muted small">{{ entry.indicator.code }} · {{ entry.unit }}</span></th>
+          <td class="num">{{ entry.latest.value|display_number:2 }}<br /><span class="muted small">{{ entry.latest.year }}</span></td>
+          <td class="num">{{ entry.stats.change_5y|signed }}</td>
+          <td class="num">{{ entry.stats.change_since_2015|signed }}</td>
+          <td class="num">{{ entry.stats.n }}</td>
+          <td><span class="badge {{ entry.trend_label|slugify }}">{{ entry.trend_label }}</span>{% if entry.points %}<figure class="sparkline" data-spark="{{ entry.indicator.code }}" data-color="#0A97D9" aria-label="{{ entry.indicator.name }} trend"></figure>{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6"><div class="empty-state">No long-running indicator series are loaded for this country.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">Changes are shown in the indicator's own units. A change of zero is a real zero; a dash means one of the two observations is missing.</p>
+</section>
+
+<section class="wrap panel">
+  <h2>Reading these trends</h2>
+  <ul>
+    <li>Five- and ten-year changes use the observation closest to the target year, not an interpolated value.</li>
+    <li>Breakpoint analysis is descriptive, not causal, and is only attempted for sufficiently long series.</li>
+    <li>Comparability changes when definitions, survey instruments or international methodologies change. The source notes on each indicator record what is known.</li>
+    <li><a href="{% url 'methodology' %}">Full methodology</a></li>
+  </ul>
+</section>
+
+{% if chart_data.trend %}{{ chart_data|json_script:"chart-data" }}{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if chart_data.trend %}
+<script src="{% static 'js/charts.js' %}"></script>
+<script>
+  (function () {
+    const data = JSON.parse(document.getElementById("chart-data").textContent);
+    SDGCharts.lineChart(document.querySelector('[data-chart="history-trend"]'), data.trend);
+    document.querySelectorAll("[data-spark]").forEach(function (node) {
+      const key = node.getAttribute("data-spark");
+      if (data.sparklines[key]) SDGCharts.sparkline(node, data.sparklines[key], node.getAttribute("data-color") || "#0A97D9");
+    });
+  })();
+</script>
+{% endif %}
+{% endblock %}

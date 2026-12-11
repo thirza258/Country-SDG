@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Research and reports — Country-SDG{% endblock %}
+{% block description %}Ask source-grounded research questions, explore cross-SDG relationships, browse official development reports and generate reproducible reports.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="eyebrow">Research intelligence</p>
+  <h1>Research, relationships and reports</h1>
+  <p class="lede">Work from verified observations: ask the assistant for a cited brief, test cross-SDG associations, or generate a report that you can export and revisit.</p>
+</section>
+
+<section class="wrap section">
+  <div class="panel-grid two">
+    <article class="panel">
+      <div class="panel-head">
+        <h2>AI research assistant</h2>
+        <p class="muted">Answers are retrieved from stored evidence and cite observation ids. Without an API key the assistant returns an extractive evidence brief, so the page still works.</p>
+      </div>
+      <form action="{% url 'assistant' %}" method="post">
+        {% csrf_token %}
+        <label class="visually-hidden" for="home-question">Question</label>
+        <textarea id="home-question" name="question" rows="3" style="width:100%;font:inherit;padding:0.6rem;border:1px solid var(--border-strong);border-radius:8px" placeholder="How does Indonesia compare with Malaysia on health and education?"></textarea>
+        <p class="mt-1"><button type="submit">Ask with evidence</button></p>
+      </form>
+      <p class="small muted">The assistant never invents statistics, never presents correlation as causation, and separates projections from observations.</p>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head">
+        <h2>Cross-SDG relationships</h2>
+        <p class="muted">Correlation matrices, scatter plots and simple regressions across the 2023 country scores.</p>
+      </div>
+      <div class="pill-row">
+        {% for preset in presets %}<a class="pill" href="{% url 'relationships_view' %}?x_goal={{ preset.x_goal }}&y_goal={{ preset.y_goal }}">{{ preset.title }}</a>{% endfor %}
+      </div>
+      <p class="mt-1"><a class="button secondary" href="{% url 'relationships_view' %}">Open the relationship explorer</a></p>
+    </article>
+  </div>
+</section>
+
+<section class="wrap section panel-grid two">
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Official research library</h2>
+      <p class="muted">Flagship reports and data portals from the publishers of the underlying indicators.</p>
+    </div>
+    {% for document in documents %}
+    <div class="search-result">
+      <span class="type">{{ document.document_type }}</span>
+      <a href="{{ document.url }}" target="_blank" rel="noopener noreferrer">{{ document.title }} ↗</a>
+      <span class="sub">{{ document.organization }}{% if document.publication_date %} · {{ document.publication_date }}{% endif %}</span>
+      <span class="meta">{{ document.summary|truncatewords:24 }}</span>
+    </div>
+    {% empty %}
+    <div class="empty-state">No global documents are registered.</div>
+    {% endfor %}
+    <p class="mt-1"><a href="{% url 'documents' %}">Browse all documents →</a></p>
+  </article>
+
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Reports and workspaces</h2>
+      <p class="muted">Generate a country, goal, comparison, region, indicator, 2030 or data-quality report. Saved reports can be revisited and exported.</p>
+    </div>
+    <div class="pill-row">
+      <a class="pill" href="{% url 'report_builder' %}?type=country">Country report</a>
+      <a class="pill" href="{% url 'report_builder' %}?type=goal">Goal report</a>
+      <a class="pill" href="{% url 'report_builder' %}?type=comparison">Comparison report</a>
+      <a class="pill" href="{% url 'report_builder' %}?type=region">Regional report</a>
+      <a class="pill" href="{% url 'report_builder' %}?type=indicator">Indicator report</a>
+      <a class="pill" href="{% url 'report_builder' %}?type=progress">2030 report</a>
+      <a class="pill" href="{% url 'report_builder' %}?type=quality">Data quality report</a>
+    </div>
+    {% if reports %}
+    <h3 class="subhead">Your saved reports</h3>
+    <ul class="plain">
+      {% for report in reports %}<li><a href="{% url 'report_detail' report.token %}">{{ report.title }}</a> <span class="muted small">· {{ report.updated_at|date:"Y-m-d" }}</span></li>{% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">No reports saved in this session yet.</p>
+    {% endif %}
+  </article>
+</section>
+
+<section class="wrap panel">
+  <h2>Research principles</h2>
+  <ul>
+    <li>Every numerical claim in an assistant answer is checked against the retrieved evidence; unmatched numbers are flagged.</li>
+    <li>Correlation matrices describe association, not causation.</li>
+    <li>Projections are platform calculations. They are not observations and not official UN targets.</li>
+    <li>Report exports keep source references, units, years and status columns.</li>
+    <li><a href="{% url 'methodology' %}">Methodology and limitations →</a></li>
+  </ul>
+</section>
+{% endblock %}

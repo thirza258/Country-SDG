@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% load portal %}
+
+{% block title %}Data quality and freshness — Country-SDG{% endblock %}
+{% block description %}Coverage, observation status, source freshness, ingestion runs and the largest indicator gaps across the platform.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="eyebrow">Trust centre</p>
+  <h1>Data quality and freshness</h1>
+  <p class="lede">Coverage is uneven by design: some indicators are annual, some every few years, and some are modelled. This page makes the gaps and the provenance visible.</p>
+</section>
+
+<section class="wrap">
+  <div class="stat-grid">
+    <div class="kpi"><span class="kpi-value">{{ counts.countries }}</span><span class="kpi-label">Countries</span></div>
+    <div class="kpi"><span class="kpi-value">{{ counts.indicators }}</span><span class="kpi-label">Indicators registered</span></div>
+    <div class="kpi"><span class="kpi-value">{{ coverage.indicators_with_data }}</span><span class="kpi-label">Indicators with data</span><span class="kpi-note">{{ coverage.indicators_without_data }} without any observation</span></div>
+    <div class="kpi"><span class="kpi-value">{{ coverage.recent_pct }}%</span><span class="kpi-label">Recent coverage</span><span class="kpi-note">{{ coverage.indicators_recent }} indicators, last five years</span></div>
+    <div class="kpi"><span class="kpi-value">{{ counts.observations|display_number:0 }}</span><span class="kpi-label">Stored observations</span></div>
+    <div class="kpi"><span class="kpi-value">{{ counts.latest_year }}</span><span class="kpi-label">Latest observation year</span></div>
+  </div>
+</section>
+
+<section class="wrap section panel-grid two">
+  <article class="panel">
+    <div class="panel-head"><h2>Observation status</h2><p class="muted">Observed, estimated, modelled and published index values remain distinguishable.</p></div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th scope="col">Status</th><th class="num" scope="col">Observations</th></tr></thead>
+        <tbody>
+          {% for row in statuses %}<tr><th scope="row"><span class="badge {{ row.status }}">{{ row.status }}</span></th><td class="num">{{ row.count|display_number:0 }}</td></tr>
+          {% empty %}<tr><td colspan="2">No observations loaded yet.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-head"><h2>Source freshness</h2><p class="muted">A failed source keeps its last validated observations and opens a circuit breaker after repeated failures.</p></div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th scope="col">Source</th><th scope="col">Status</th><th class="num" scope="col">Age (days)</th><th class="num" scope="col">Observations</th></tr></thead>
+        <tbody>
+          {% for row in source_rows %}
+          <tr><th scope="row"><a href="{% url 'sources_page' %}#{{ row.source.key }}">{{ row.source.organization }}</a></th><td><span class="badge {{ row.source.status }}">{{ row.source.get_status_display }}</span></td><td class="num">{% if row.age_days is not None %}{{ row.age_days }}{% else %}—{% endif %}</td><td class="num">{{ row.observation_count|display_number:0 }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+
+<section class="wrap section panel">
+  <div class="panel-head"><h2>Recent ingestion runs</h2><p class="muted">Each source refreshes independently; a failure is recorded here, not raised into a page render.</p></div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th scope="col">Started</th><th scope="col">Source</th><th scope="col">Status</th><th class="num" scope="col">Imported</th><th class="num" scope="col">Rejected</th><th class="num" scope="col">Skipped</th><th scope="col">Error</th></tr></thead>
+      <tbody>
+        {% for run in recent_runs %}
+        <tr><th scope="row">{{ run.started_at|date:"Y-m-d H:i" }}</th><td>{{ run.source.organization }}</td><td><span class="badge {{ run.status }}">{{ run.status }}</span></td><td class="num">{{ run.records_imported|display_number:0 }}</td><td class="num">{{ run.records_rejected|display_number:0 }}</td><td class="num">{{ run.records_skipped|display_number:0 }}</td><td class="small">{{ run.error_details|truncatechars:80|default:"—" }}</td></tr>
+        {% empty %}
+        <tr><td colspan="7"><div class="empty-state">No ingestion run has been executed in this database. Bundled snapshots were loaded by the seed migration.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="wrap section panel">
+  <div class="panel-head"><h2>Coverage by SDG goal</h2><p class="muted">Official indicators under each goal with at least one loaded observation.</p></div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th scope="col">Goal</th><th class="num" scope="col">Indicators</th><th class="num" scope="col">With data</th><th class="num" scope="col">Coverage</th></tr></thead>
+      <tbody>
+        {% for row in goal_coverage %}
+        <tr><th scope="row"><a href="{% url 'goal' row.goal.number %}">{{ row.goal.number }}. {{ row.goal.title }}</a></th><td class="num">{{ row.indicators }}</td><td class="num">{{ row.with_data }}</td><td class="num">{{ row.pct }}%</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="wrap section panel">
+  <div class="panel-head">
+    <h2>Data availability matrix: countries × SDG goals</h2>
+    <p class="muted">Top 30 countries by published SDG Index. A cell is filled when the 2023 report assesses that goal; an empty cell is a gap, not a zero.</p>
+  </div>
+  <div class="heatmap-wrap">
+    <table class="heatmap">
+      <thead><tr><th class="row-head" scope="col">Country</th>{% for goal in platform_goals %}<th scope="col" title="{{ goal.title }}">{{ goal.number }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in availability_matrix %}
+        <tr>
+          <th class="row-head" scope="row"><a href="{% url 'country' row.country %}">{{ row.country }}</a></th>
+          {% for cell in row.cells %}<td class="heat-cell{% if not cell.available %} empty{% endif %}" style="background: {{ cell.value|heat_color }};{% if cell.value and cell.value >= 80 %} color:#fff{% endif %}" title="Goal {{ cell.goal }}: {% if cell.value is not None %}{{ cell.value }}{% else %}not assessed{% endif %}">{% if cell.available %}{{ cell.value }}{% else %}–{% endif %}</td>{% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">The matrix is built from the 2023 report's assessed scores. The separate indicator registry contains many more series with their own coverage; the <a href="{% url 'explorer' %}">data explorer</a> exposes that detail.</p>
+</section>
+
+<section class="wrap section panel">
+  <div class="panel-head"><h2>Indicators without a recent observation</h2><p class="muted">No observation in the last five years, or none at all. This is a data gap, not a zero.</p></div>
+  <div class="table-wrap" style="max-height:36rem;overflow-y:auto">
+    <table class="data-table">
+      <thead><tr><th scope="col">Indicator</th><th scope="col">Framework</th><th scope="col">Goal</th><th class="num" scope="col">Observations</th><th class="num" scope="col">Latest year</th></tr></thead>
+      <tbody>
+        {% for indicator in missing_recent %}
+        <tr><th scope="row"><a href="{% url 'indicator_detail' indicator.code %}">{{ indicator.code }} — {{ indicator.name|truncatewords:9 }}</a></th><td>{{ indicator.framework }}</td><td>{{ indicator.goal.number|default:"—" }}</td><td class="num">{{ indicator.observation_total }}</td><td class="num">{{ indicator.latest|default:"—" }}</td></tr>
+        {% empty %}
+        <tr><td colspan="5"><div class="empty-state">Every registered indicator has a recent observation.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">Cutoff year: {{ cutoff }}. Absence can mean the indicator is not collected in that country, is collected infrequently, or has not yet been ingested.</p>
+</section>
+{% endblock %}

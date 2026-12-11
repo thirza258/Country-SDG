@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% load static portal %}
+
+{% block title %}Cross-SDG relationships — Country-SDG{% endblock %}
+{% block description %}Explore correlations, scatter plots and regressions between SDG goals and development indicators, with explicit caveats about causation.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="eyebrow">Research intelligence</p>
+  <h1>Cross-SDG relationships</h1>
+  <p class="lede">Descriptive associations between development dimensions. Correlation does not establish causation, and the choice of countries and year affects every result.</p>
+</section>
+
+<section class="wrap">
+  <form class="filter-bar" method="get">
+    <label>Horizontal goal
+      <select name="x_goal">
+        {% for goal in platform_goals %}<option value="{{ goal.number }}"{% if x_goal.number == goal.number %} selected{% endif %}>{{ goal.number }}. {{ goal.title }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Vertical goal
+      <select name="y_goal">
+        {% for goal in platform_goals %}<option value="{{ goal.number }}"{% if y_goal.number == goal.number %} selected{% endif %}>{{ goal.number }}. {{ goal.title }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Indicator X (optional)
+      <select name="indicator_x">
+        <option value="">Use goals above</option>
+        {% for row in indicator_candidates %}<option value="{{ row.indicator.code }}"{% if indicator_x == row.indicator.code %} selected{% endif %}>{{ row.indicator.code }} — {{ row.indicator.name|truncatewords:5 }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Indicator Y (optional)
+      <select name="indicator_y">
+        <option value="">Use goals above</option>
+        {% for row in indicator_candidates %}<option value="{{ row.indicator.code }}"{% if indicator_y == row.indicator.code %} selected{% endif %}>{{ row.indicator.code }} — {{ row.indicator.name|truncatewords:5 }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit">Explore</button>
+  </form>
+</section>
+
+<section class="wrap section panel-grid two">
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Goal {{ x_goal.number }} and Goal {{ y_goal.number }}</h2>
+      <p class="muted">{{ x_goal.title }} against {{ y_goal.title }}, 2023 report country scores. Point to a country for its values.</p>
+    </div>
+    <div class="scatter-wrap" data-scatter></div>
+    {% if scatter.regression %}
+    <div class="stat-grid">
+      <div class="kpi"><span class="kpi-value">{{ scatter.regression.r|display_number:3 }}</span><span class="kpi-label">Pearson r</span></div>
+      <div class="kpi"><span class="kpi-value">{{ scatter.regression.r_squared|display_number:3 }}</span><span class="kpi-label">R²</span></div>
+      <div class="kpi"><span class="kpi-value">{{ scatter.regression.p_value|display_number:4 }}</span><span class="kpi-label">two-sided p (normal approximation)</span></div>
+      <div class="kpi"><span class="kpi-value">{{ scatter.regression.n }}</span><span class="kpi-label">countries with both scores</span></div>
+    </div>
+    <p class="table-note">OLS slope {{ scatter.regression.slope|display_number:3 }} score points per point of the horizontal goal. This is an association, not an estimated causal effect.</p>
+    {% endif %}
+  </article>
+
+  <article class="panel">
+    <div class="panel-head">
+      <h2>How to read this</h2>
+    </div>
+    <ul>
+      <li>A high correlation can reflect income, geography, history or measurement choices shared by both goals.</li>
+      <li>Scores are composite indices with their own weighting. They are not independent measurements.</li>
+      <li>Countries with missing scores are omitted; the sample is not the full world.</li>
+      <li>Use the <a href="{% url 'explorer' %}">data explorer</a> to inspect the underlying indicators before drawing a conclusion.</li>
+      <li><a href="{% url 'methodology' %}">Methodology and limitations →</a></li>
+    </ul>
+  </article>
+</section>
+
+{% if indicator_scatter %}
+<section class="wrap section panel">
+  <div class="panel-head">
+    <h2>{{ indicator_scatter.x_indicator.code }} and {{ indicator_scatter.y_indicator.code }}</h2>
+    <p class="muted">Latest country values at or before the comparison year. Units: {{ indicator_scatter.x_indicator.unit }} / {{ indicator_scatter.y_indicator.unit }}.</p>
+  </div>
+  <div class="scatter-wrap" data-indicator-scatter></div>
+  {% if indicator_scatter.regression %}
+  <div class="stat-grid">
+    <div class="kpi"><span class="kpi-value">{{ indicator_scatter.regression.r|display_number:3 }}</span><span class="kpi-label">Pearson r</span></div>
+    <div class="kpi"><span class="kpi-value">{{ indicator_scatter.regression.r_squared|display_number:3 }}</span><span class="kpi-label">R²</span></div>
+    <div class="kpi"><span class="kpi-value">{{ indicator_scatter.regression.n }}</span><span class="kpi-label">countries with both observations</span></div>
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="wrap section panel">
+  <div class="panel-head">
+    <h2>Correlation matrix, 17 goals</h2>
+    <p class="muted">Pearson r on the 2023 report scores. Blue is positive, red is negative; pale cells are near zero. Hover for the pairwise sample size.</p>
+  </div>
+  <div class="heatmap-wrap">
+    <table class="heatmap">
+      <thead><tr><th class="row-head" scope="col">Goal</th>{% for goal in platform_goals %}<th scope="col" title="{{ goal.title }}">{{ goal.number }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in matrix %}
+        <tr>
+          <th class="row-head" scope="row">{{ row.goal }}. {{ platform_goals|goal_title:row.goal }}</th>
+          {% for cell in row.values %}<td class="heat-cell" style="background: {{ cell.r|corr_color }}; color: {% if cell.r and cell.r < -0.55 or cell.r and cell.r > 0.55 %}#fff{% else %}#0b1c2c{% endif %}" title="Goal {{ row.goal }} vs Goal {{ cell.goal }}: r = {% if cell.r is not None %}{{ cell.r }}{% else %}n/a{% endif %}, n = {{ cell.n }}">{% if cell.r is not None %}{{ cell.r }}{% else %}–{% endif %}</td>{% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">A matrix of 17 composite scores involves 136 pairwise tests. Many small correlations are expected by chance; this table is exploratory, not confirmatory.</p>
+</section>
+
+<section class="wrap panel">
+  <h2>Suggested relationships</h2>
+  <div class="pill-row">
+    {% for preset in presets %}<a class="pill" href="?x_goal={{ preset.x_goal }}&y_goal={{ preset.y_goal }}">{{ preset.title }}</a>{% endfor %}
+  </div>
+</section>
+
+{{ scatter|json_script:"scatter-data" }}
+{% if indicator_scatter %}{{ indicator_scatter|json_script:"indicator-scatter-data" }}{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/portal.js' %}"></script>
+<script>
+  (function () {
+    const scatter = JSON.parse(document.getElementById("scatter-data").textContent);
+    SDGPortalCharts.scatter(document.querySelector("[data-scatter]"), {
+      points: scatter.points,
+      regression: scatter.regression,
+      xLabel: "{{ x_goal.title|escapejs }}",
+      yLabel: "{{ y_goal.title|escapejs }}",
+      ariaLabel: "Scatter plot of two SDG goal scores"
+    });
+    const indicatorNode = document.getElementById("indicator-scatter-data");
+    if (indicatorNode) {
+      const data = JSON.parse(indicatorNode.textContent);
+      SDGPortalCharts.scatter(document.querySelector("[data-indicator-scatter]"), {
+        points: data.points,
+        regression: data.regression,
+        xLabel: "{{ indicator_scatter.x_indicator.code|escapejs }} ({{ indicator_scatter.x_indicator.unit|escapejs }})",
+        yLabel: "{{ indicator_scatter.y_indicator.code|escapejs }} ({{ indicator_scatter.y_indicator.unit|escapejs }})",
+        ariaLabel: "Scatter plot of two development indicators"
+      });
+    }
+  })();
+</script>
+{% endblock %}

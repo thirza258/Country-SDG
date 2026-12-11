@@ -1,7 +1,7 @@
 #!/bin/sh
-# Container entrypoint: prepare Django's own tables, then hand over to the
-# command. The site's content needs no database, so this is quick and safe to
-# repeat on every start.
+# Container entrypoint: prepare Django's tables (including the normalised
+# development catalogue seeded from the bundled snapshots), then hand over to
+# the command. The migration is idempotent and safe to repeat on every start.
 set -e
 
 python manage.py migrate --noinput

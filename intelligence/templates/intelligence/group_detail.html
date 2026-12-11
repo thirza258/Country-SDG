@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load static portal %}
+
+{% block title %}{{ profile.label }} — development profile — Country-SDG{% endblock %}
+{% block description %}{{ profile.label }}: country membership, SDG goal averages, key indicators, historical trajectory and data coverage.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="crumbs"><a href="{% if group_kind == 'region' %}{% url 'regions_index' %}{% else %}{% url 'income_groups_index' %}{% endif %}">{% if group_kind == 'region' %}Regions{% else %}Income groups{% endif %}</a> <span>/</span> {{ profile.label }}</p>
+  <h1>{{ profile.label }}</h1>
+  <p class="lede">{{ profile.membership_note }}</p>
+  <div class="page-head-meta">
+    <span>{{ profile.country_count }} countries</span>
+    <span>Latest observation {{ profile.latest_year|default:"—" }}</span>
+    <span>{{ profile.coverage.pct }}% indicator coverage</span>
+    {% if profile.aggregate_name %}<span>Comparable report aggregate: {{ profile.aggregate_name }}</span>{% endif %}
+    {% if profile.income_group_year %}<span>Classification year {{ profile.income_group_year }}</span>{% endif %}
+  </div>
+</section>
+
+<section class="wrap section panel-grid two">
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Historical SDG Index</h2>
+      <p class="muted">Unweighted mean of the countries in this group with a published score each year. Not the published aggregate.</p>
+    </div>
+    <figure class="chart" data-chart="group-trend" data-height="280"></figure>
+  </article>
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Goal averages</h2>
+      <p class="muted">Mean and spread of country goal scores in the 2023 report.</p>
+    </div>
+    <div class="table-wrap" style="max-height: 26rem; overflow-y:auto">
+      <table class="data-table">
+        <thead><tr><th scope="col">Goal</th><th class="num" scope="col">Mean</th><th class="num" scope="col">Median</th><th class="num" scope="col">Range</th></tr></thead>
+        <tbody>
+          {% for row in profile.goal_rows %}
+          <tr><th scope="row"><a href="{% url 'goal' row.goal.number %}">{{ row.goal.number }}. {{ row.goal.title }}</a></th><td class="num">{{ row.mean|display_number }}</td><td class="num">{{ row.median|display_number }}</td><td class="num">{{ row.min|display_number }}–{{ row.max|display_number }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+
+<section class="wrap section panel">
+  <div class="panel-head"><h2>Countries in this group</h2><p class="muted">Ranked by published SDG Index score.</p></div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th scope="col">Country</th><th class="num" scope="col">SDG Index</th><th class="num" scope="col">Global rank</th><th scope="col">Profile</th></tr></thead>
+      <tbody>
+        {% for row in profile.country_rows %}
+        <tr>
+          <th scope="row">{{ row.country.flag_emoji }} <a href="{% url 'country' row.country.name %}">{{ row.country.name }}</a></th>
+          <td class="num">{{ row.score|display_number }}</td>
+          <td class="num">{{ row.rank|default:"—" }}</td>
+          <td><a href="{% url 'country' row.country.name %}">Overview</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4"><div class="empty-state">No countries in this group.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="wrap section panel">
+  <div class="panel-head"><h2>Key indicator comparison</h2><p class="muted">Latest value per country, unweighted mean and spread. Units are preserved.</p></div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th scope="col">Indicator</th><th scope="col">Unit</th><th class="num" scope="col">Countries</th><th class="num" scope="col">Mean</th><th class="num" scope="col">Median</th><th class="num" scope="col">Range</th></tr></thead>
+      <tbody>
+        {% for row in profile.indicator_rows %}
+        <tr><th scope="row"><a href="{{ row.url }}">{{ row.indicator.name }}</a></th><td>{{ row.unit|default:"—" }}</td><td class="num">{{ row.countries }}</td><td class="num">{{ row.mean|display_number:2 }}</td><td class="num">{{ row.median|display_number:2 }}</td><td class="num">{{ row.min|display_number:2 }}–{{ row.max|display_number:2 }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="wrap panel">
+  <h2>Data availability</h2>
+  <p>{{ profile.coverage.observed|display_number:0 }} country–indicator pairs have at least one observation, out of {{ profile.country_count }} countries × {{ portal_counts.indicators }} indicators. Absence is not zero. <a href="{% url 'data_quality' %}">See the data-quality dashboard →</a></p>
+</section>
+
+{{ profile.historical|json_script:"group-series" }}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/charts.js' %}"></script>
+<script>
+  (function () {
+    const points = JSON.parse(document.getElementById("group-series").textContent);
+    SDGCharts.lineChart(document.querySelector('[data-chart="group-trend"]'), {
+      series: [{ label: "{{ profile.label|escapejs }} mean", color: "#0A97D9", points: points }],
+      yLabel: "SDG Index score",
+      ariaLabel: "{{ profile.label|escapejs }} mean SDG Index"
+    });
+  })();
+</script>
+{% endblock %}

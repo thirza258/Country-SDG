@@ -20,6 +20,7 @@
       </div>
     </form>
     <p class="atlas-shortcuts">Try <a href="{% url 'country' 'Indonesia' %}">Indonesia</a>, <a href="{% url 'country' 'Kenya' %}">Kenya</a> or <a href="{% url 'country' 'Finland' %}">Finland</a></p>
+    <p class="atlas-shortcuts"><a href="{% url 'overview' %}"><strong>Open the global development dashboard &rarr;</strong></a> &middot; <a href="{% url 'explorer' %}">Data explorer</a> &middot; <a href="{% url 'progress_2030' %}">2030 tracker</a></p>
     <div class="atlas-facts" aria-label="About the explorer">
       <div><strong>{{ summary.country_count }}</strong><span>country profiles</span></div>
       <div><strong>17</strong><span>shared goals</span></div>

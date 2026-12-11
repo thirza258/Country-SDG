@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load portal %}
+
+{% block title %}The 17 SDG goals — Country-SDG{% endblock %}
+{% block description %}Explore the 17 Sustainable Development Goals, their official targets and indicators, global scores, regional patterns and country rankings.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="eyebrow">The 2030 agenda</p>
+  <h1>The 17 Sustainable Development Goals</h1>
+  <p class="lede">Each goal is a linked framework of official targets and indicators. Open a goal for its score history, country rankings and the complete target-and-indicator hierarchy.</p>
+  <div class="page-head-meta">
+    <span>17 goals</span><span>{{ portal_counts.targets }} official targets</span><span>{{ portal_counts.indicators }} indicators catalogued</span>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="goal-grid">
+    {% for row in rows %}
+    <article class="goal-card" style="--goal: {{ row.goal.color }}">
+      <header class="goal-card-head">
+        <span class="goal-score">{% if row.world_score is not None %}{{ row.world_score }}{% else %}—{% endif %}</span>
+        <div>
+          <p class="goal-number">Goal {{ row.goal.number }}</p>
+          <h3><a href="{% url 'goal' row.goal.number %}">{{ row.goal.title }}</a></h3>
+        </div>
+      </header>
+      <p class="goal-desc">{{ row.goal.description }}</p>
+      <ul class="goal-facts">
+        <li><b>{{ row.targets }}</b> official targets</li>
+        <li><b>{{ row.indicators }}</b> indicators, <b>{{ row.with_data }}</b> with data</li>
+        {% if row.world_change is not None %}<li class="{% if row.world_change > 0 %}up{% elif row.world_change < 0 %}down{% endif %}">{{ row.world_change|signed }} world score since 2015</li>{% endif %}
+      </ul>
+      <p class="mt-1">
+        <a class="pill" href="{% url 'goal' row.goal.number %}">Goal dashboard</a>
+        <a class="pill" href="{% url 'targets_index' %}#goal-{{ row.goal.number }}">Targets</a>
+      </p>
+    </article>
+    {% endfor %}
+  </div>
+  <p class="source-note">World scores come from the published SDSN SDG Index 2000–2022. The goal pages also show the 2023 report snapshot. They are separate editions.</p>
+</section>
+{% endblock %}

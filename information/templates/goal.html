@@ -164,6 +164,71 @@
   {% endif %}
 </section>
 
+{% if extended %}
+<section class="wrap panel">
+  <div class="panel-head">
+    <h2>The official Goal {{ detail.goal.number }} framework</h2>
+    <p class="muted">
+      The published goal score above is an SDSN composite. The targets and indicators below are the separate
+      official UN framework; their observations are not averaged into that score.
+    </p>
+  </div>
+  <p class="prose">{{ extended.db_goal.description }}</p>
+  <div class="stat-grid">
+    <div class="kpi"><span class="kpi-value">{{ extended.targets|length }}</span><span class="kpi-label">Official targets</span></div>
+    <div class="kpi"><span class="kpi-value">{{ extended.indicators|length }}</span><span class="kpi-label">Indicators catalogued</span></div>
+    <div class="kpi"><span class="kpi-value">{{ extended.indicators_with_data }}</span><span class="kpi-label">Indicators with observations</span></div>
+  </div>
+
+  <h3 class="subhead">Targets</h3>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th scope="col">Target</th><th scope="col">Official target</th><th class="num" scope="col">Indicators</th><th class="num" scope="col">With data</th></tr></thead>
+      <tbody>
+        {% for row in extended.targets %}
+        <tr>
+          <th scope="row" class="mono"><a href="{% url 'target_detail' row.target.code %}">{{ row.target.code }}</a></th>
+          <td><a href="{% url 'target_detail' row.target.code %}">{{ row.target.title|truncatewords:30 }}</a></td>
+          <td class="num">{{ row.indicator_count }}</td>
+          <td class="num">{{ row.indicators_with_data }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="subhead">Official indicators</h3>
+  <div class="table-wrap" style="max-height:30rem;overflow-y:auto">
+    <table class="data-table">
+      <thead><tr><th scope="col">Code</th><th scope="col">Indicator</th><th scope="col">Unit</th><th class="num" scope="col">Countries</th><th class="num" scope="col">Latest</th></tr></thead>
+      <tbody>
+        {% for row in extended.indicators %}
+        <tr>
+          <th scope="row" class="mono"><a href="{{ row.url }}">{{ row.indicator.code }}</a></th>
+          <td><a href="{{ row.url }}">{{ row.indicator.name|truncatewords:18 }}</a></td>
+          <td>{{ row.indicator.unit|default:"Not catalogued" }}</td>
+          <td class="num">{{ row.coverage.countries }}</td>
+          <td class="num">{{ row.coverage.latest_year|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5"><div class="empty-state">No official indicator is mapped to this goal yet.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if extended.related_goals %}
+  <h3 class="subhead">Related goals</h3>
+  <p class="muted small">Ranked by the absolute Pearson correlation of 2023 country scores. This is descriptive, not causal.</p>
+  <div class="pill-row">
+    {% for row in extended.related_goals %}<a class="pill" href="{% url 'goal' row.goal.number %}">{{ row.goal.number }}. {{ row.goal.title }} (r = {{ row.r|floatformat:2 }})</a>{% endfor %}
+  </div>
+  {% endif %}
+
+  <p class="source-note"><a href="{% url 'targets_index' %}">Browse all targets and indicators →</a> · <a href="{% url 'methodology' %}">Methodology →</a></p>
+</section>
+{% endif %}
+
 {{ chart_data|json_script:"chart-data" }}
 {% endblock %}
 

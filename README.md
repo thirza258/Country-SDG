@@ -60,6 +60,107 @@ up to 3.46 points. The site therefore displays the published score and never rec
 
 Both points, and the rest of the method, are on the `/about/` page.
 
+See [`IMPLEMENTATION.md`](IMPLEMENTATION.md) for the PRD-to-code map, route inventory and deliberate boundaries.
+
+## Development intelligence expansion
+
+The original country/goal pages remain, and a second layer now turns the site into a
+research platform. The expansion is implemented in the `intelligence` Django app and keeps
+the published SDSN scores and the official UN indicator framework distinguishable.
+
+**Global overview** (`/overview/`) — country, indicator, target and observation counts; a
+selectable world map (SDG Index, individual goals, indicators, data availability, freshness,
+regional and income-group performance); score distribution; regional and income-group tables;
+a regional goal heatmap; largest movers; and links into every other area.
+
+**Country intelligence** (`/countries/` and `/country/<name>/`) — the existing SDG profile is
+unchanged and now has section tabs: Economy, Demographics, Social development, Environment,
+Governance, Indicators, Historical trends, 2030 progress and Research. Each theme page shows
+latest values, units, observation years, status, trend, source and coverage, with missing
+values explicitly distinguished from zero.
+
+**Complete SDG framework** (`/goals/`, `/targets/`, `/target/<code>/`, `/indicators/`,
+`/indicator/<code>/`) — all 17 goals, 169 official targets and 251 official indicators from the
+UN SDG Global Database, plus World Bank and SDSN indicators. Indicator pages include definition,
+unit, direction, frequency, custodian, official metadata link, historical series, country and
+regional comparison, distribution, source conflicts, approved corrections and downloads.
+
+**Comparison, regions and income groups** (`/compare/`, `/regions/`, `/income-groups/`) — compare
+up to five countries with raw or documented normalised values, radar and time-series charts, and
+regional/income-group benchmarking. The engine never substitutes absolute values for per-capita
+values.
+
+**Data explorer and exports** (`/explorer/`) — filter by country, region, income group, goal,
+target, indicator, year, source and status; customise columns; chart a series; export CSV, Excel
+(.xlsx), JSON or PDF. Every export preserves source, unit, year and observation status.
+
+**Research and 2030 tracker** (`/research/`, `/2030/`) — a retrieval-grounded assistant with
+citations and a deterministic evidence-brief fallback, cross-SDG correlation/scatter/regression
+pages, an official research library, report builder/workspaces, and transparent 2030 projections
+kept separate from observations.
+
+**Public API v1** (`/api/v1/`) — read-only, CORS-enabled, paginated JSON for countries, goals,
+targets, indicators, observations, comparisons, regions, income groups, data sources, data
+quality, forecasts, reports, search and the assistant. Rate-limited per IP.
+
+**Transparency** (`/methodology/`, `/sources/`, `/data-quality/`, `/downloads/`) — measurement
+systems, missing-value rules, source precedence, coverage, freshness, ingestion runs, licences
+and downloadable snapshots.
+
+## Normalised data foundation
+
+The new layer uses Django models for countries, goals, targets, indicators, sources,
+observations, ingestion runs, corrections, forecasts, research documents, saved reports and AI
+query logs. Every observation retains its source, source record identifier, unit, year, status,
+estimation flag, retrieval time and quality notes. Missing is an absent row, never zero. A
+correction is stored in a separate audit table and never overwrites the original observation.
+
+The bundled snapshots under `data/reference/` and `data/observations/` are generated from the
+official APIs and committed so the site, tests and first deployment work offline. Observation
+snapshots are gzip-compressed CSV; the download centre serves them decompressed as `.csv`.
+
+| Snapshot | Contents |
+| --- | --- |
+| `data/reference/sdg_framework.json` | 17 goals, 169 targets, 251 official indicators |
+| `data/reference/countries.json` | 166 countries, ISO/M49 codes, region, income group, capital, coordinates, languages, currency, flag, population metadata |
+| `data/reference/indicators.json` | 380 indicator definitions and provenance |
+| `data/reference/sources.json` | source registry with licences, attribution, retrieval method and limitations |
+| `data/observations/world_bank.csv.gz` | 145,605 WDI observations with status and units (gzip CSV) |
+| `data/observations/un_sdg.csv.gz` | 37,835 official UN SDG observations (gzip CSV) |
+| `data/observations/sdsn.csv.gz` | 69,984 published SDSN index/goal observations (gzip CSV) |
+
+Build or refresh the snapshots from the official APIs:
+
+```bash
+.venv/bin/python scripts/build_platform_data.py   # network required
+python manage.py seed_platform                    # load snapshots into the DB
+python manage.py ingest_data --source world_bank   # live refresh (optional)
+python manage.py ingest_data --source un_sdg       # live refresh (optional)
+python manage.py build_forecasts                   # persist 2030 projections
+```
+
+`ingest_data --all` refreshes every enabled adapter independently. A failed source records a
+failed `DataIngestionRun`, opens a circuit breaker after repeated failures, and leaves all
+existing observations and pages available. Ingestion never runs during a page render.
+
+## Public API quick reference
+
+```text
+GET /api/v1/countries?region=Sub-Saharan+Africa&page=1&page_size=50
+GET /api/v1/countries/{iso3}
+GET /api/v1/countries/{iso3}/economy
+GET /api/v1/goals/{number}/targets
+GET /api/v1/indicators/{code}/observations?country=IDN&year_from=2015
+GET /api/v1/comparisons?countries=IDN,MYS&dimension=sdg&year=2023
+GET /api/v1/data-quality
+GET /api/v1/forecasts?indicator=3.1.1&country=IDN
+POST /api/v1/assistant   {"question": "...", "country": "IDN"}
+```
+
+The API documentation is served at `/api/v1/`; exports and the downloadable snapshots are
+listed at `/downloads/`. Observation status is always preserved; projections are never returned
+as observations.
+
 ## Running it locally
 
 ```bash
@@ -104,7 +205,13 @@ liveness endpoint at `/healthz` that reports how many countries and years parsed
 | `DJANGO_ALLOWED_HOSTS` | `127.0.0.1,localhost` | Comma separated. |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | empty | Comma separated, with scheme. |
 | `DJANGO_BEHIND_PROXY` | unset | Set to `1` behind a TLS-terminating proxy: enables the forwarded-proto header, HTTPS redirect and secure cookies. |
-| `DJANGO_DB_PATH` | `db.sqlite3` | Only Django's own admin/session tables; the site's content is read-only CSV. |
+| `DJANGO_DB_PATH` | `db.sqlite3` | Django administration/session tables **and** the normalised development catalogue. The data migration seeds the catalogue from the bundled snapshots. In Docker this lives on the `sdg-db` volume. |
+| `DATABASE_URL` | unset | Optional PostgreSQL/MySQL URL. Install the matching driver (`psycopg[binary]` for PostgreSQL) in that environment. When set, it overrides `DJANGO_DB_PATH`. |
+
+> The normalised catalogue contains ~253,000 observations. Running `migrate` therefore grows the
+> SQLite file to roughly 128 MB. `db.sqlite3` is a disposable local development file: do not
+> commit it after migrating. Use a path outside version control via `DJANGO_DB_PATH`, or switch
+> to PostgreSQL with `DATABASE_URL` for shared or production deployments. |
 | `WEB_CONCURRENCY` | `3` | Gunicorn workers. |
 | `PORT` | `9011` | Port gunicorn binds. |
 | `OPENROUTER_API_KEY` | unset | Optional, see below. |
@@ -164,12 +271,13 @@ wait for third-party APIs. Source refreshes become visible in the next sitemap r
 
 ```bash
 python manage.py collectstatic --noinput
-python manage.py test information
+python manage.py test information intelligence
 ```
 
 Tests cover report regressions, exact indicator disaggregation, missing and zero observations,
-source timeouts, malformed responses, freshness and retry backoff. Browser checks cover the map,
-search, country filter, responsive layout and source rendering.
+source timeouts, malformed responses, freshness and retry backoff, the normalised catalogue,
+indicator/forecast/service contracts, every new page, the API, exports (CSV/XLSX/JSON/PDF),
+report round-trips and ingestion failure isolation.
 
 ## The optional extras
 
@@ -186,6 +294,19 @@ results — including failures — are cached.
 
 ```
 data/                                CSV sources, map geometry and initial live snapshot
+intelligence/
+  models.py                          normalised countries, framework, sources, observations, forecasts, reports, audit
+  reference.py                       indicator/source definitions used by the build and ingestion layers
+  sdg_api.py                         shared UN SDG API validation and canonical-disaggregation logic
+  seeding.py                         idempotent snapshot loader (also used by the data migration)
+  ingestion.py                       independent per-source refresh pipeline with audit runs
+  adapters/                          World Bank and UN SDG source adapters
+  services/                          profile, indicator, compare, region, forecast, AI, report and export services
+  api/v1.py                          public read-only JSON API
+  management/commands/               seed_platform, ingest_data, build_forecasts
+  templates/intelligence/            overview, country sections, framework, explorer, research, reports, trust pages
+  static/css/portal.css              expanded design system
+  static/js/portal.js                dependency-free radar and scatter charts
 information/
   analytics.py                       parses both CSVs once, computes every rank and trend
   constant.py                        the 17 goals, regions, name aliases, source credits
@@ -217,6 +338,14 @@ via World Bank Data360.
 
 Live sources: [UN SDG on World Bank Data360](https://data360.worldbank.org/en/dataset/UN_SDG)
 and the [SDG Data Alliance](https://www.sdg.org/). Report rankings retain the 2023 edition.
+
+The expanded layer additionally uses the [UN SDG Global Database API](https://unstats.un.org/sdgapi/)
+for the official goal/target/indicator framework and selected observations, [World Bank Open
+Data](https://data.worldbank.org/) for WDI/WGI observations and country metadata,
+[mledoze/countries](https://github.com/mledoze/countries) and the UN M49 country-code mapping
+for country reference fields, and the [SDSN Sustainable Development Report](https://www.sdgindex.org/)
+for published index scores. Each source's licence and attribution is recorded in `/sources/`.
+The platform is independent and is not a United Nations publication.
 
 Map geometry is derived from [Natural Earth 1:110m countries](https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/),
 public domain. It is bundled locally; there is no map SDK, map API key or third-party tile request.

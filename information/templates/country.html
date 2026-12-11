@@ -10,7 +10,7 @@
 
   <div class="country-headline">
     <div>
-      <h1>{{ profile.name }}</h1>
+      <h1>{% if country_db %}<span class="profile-flag" aria-hidden="true">{{ country_db.flag_emoji }}</span> {% endif %}{{ profile.name }}</h1>
       <p class="country-meta">
         {% if profile.is_aggregate %}
           <span class="tag">Aggregate group</span>
@@ -23,7 +23,7 @@
     </div>
 
     <div class="score-block">
-      <span class="score-value">{{ profile.snapshot.score|default:"&mdash;" }}</span>
+      <span class="score-value">{% if profile.snapshot.score is not None %}{{ profile.snapshot.score }}{% else %}&mdash;{% endif %}</span>
       <span class="score-caption">{{ profile.snapshot.label }}<br /><small>0&ndash;100, higher is better</small></span>
     </div>
   </div>
@@ -74,6 +74,54 @@
     {% endif %}
   </div>
 </section>
+
+{% if not profile.is_aggregate %}
+<nav class="country-tabs wrap" aria-label="Country profile sections">
+  <a href="{% url 'country' profile.name %}" aria-current="page">Overview</a>
+  <a href="{% url 'country' profile.name %}">SDG performance</a>
+  <a href="{% url 'country_section' profile.name 'economy' %}">Economy</a>
+  <a href="{% url 'country_section' profile.name 'demographics' %}">Demographics</a>
+  <a href="{% url 'country_section' profile.name 'social' %}">Social development</a>
+  <a href="{% url 'country_section' profile.name 'environment' %}">Environment</a>
+  <a href="{% url 'country_section' profile.name 'governance' %}">Governance</a>
+  <a href="{% url 'country_section' profile.name 'indicators' %}">Indicators</a>
+  <a href="{% url 'country_section' profile.name 'history' %}">Historical trends</a>
+  <a href="{% url 'country_section' profile.name 'progress' %}">2030 progress</a>
+  <a href="{% url 'country_section' profile.name 'research' %}">Research</a>
+</nav>
+{% endif %}
+
+{% if country_db %}
+<section class="wrap panel">
+  <div class="panel-head">
+    <h2>Country overview</h2>
+    <p class="muted">Reference metadata from the World Bank, UN M49 and mledoze/countries. Income classification is recorded with its effective year.</p>
+  </div>
+  <dl class="profile-facts">
+    <div><dt>Official name</dt><dd>{{ country_db.official_name|default:country_db.name }}</dd></div>
+    <div><dt>ISO codes</dt><dd>{{ country_db.iso3 }} / {{ country_db.iso2 }}{% if country_db.numeric_code %} · M49 {{ country_db.numeric_code }}{% endif %}</dd></div>
+    <div><dt>Capital</dt><dd>{{ country_db.capital|default:"Not catalogued" }}</dd></div>
+    <div><dt>Region</dt><dd>{{ country_db.region|default:"Not catalogued" }}{% if country_db.subregion %}<br /><span class="muted small">{{ country_db.subregion }}</span>{% endif %}</dd></div>
+    <div><dt>Income group</dt><dd>{{ country_db.income_group|default:"Not catalogued" }}{% if country_db.income_group_year %}<br /><span class="muted small">{{ country_db.income_group_year }}</span>{% endif %}</dd></div>
+    <div><dt>Population</dt><dd>{% if country_db.population %}{{ country_db.population|floatformat:"0" }}{% else %}—{% endif %}{% if country_db.population_year %}<br /><span class="muted small">{{ country_db.population_year }}</span>{% endif %}</dd></div>
+    <div><dt>Land area</dt><dd>{% if country_db.area_km2 %}{{ country_db.area_km2|floatformat:"0" }} km²{% else %}—{% endif %}</dd></div>
+    <div><dt>Population density</dt><dd>{% if country_db.population_density %}{{ country_db.population_density|floatformat:1 }} / km²{% else %}—{% endif %}</dd></div>
+    <div><dt>Population growth</dt><dd>{% if country_db.population_growth is not None %}{{ country_db.population_growth|floatformat:2 }}% per year{% else %}—{% endif %}</dd></div>
+    <div><dt>Urban / rural</dt><dd>{% if country_db.urban_population_pct %}{{ country_db.urban_population_pct|floatformat:1 }}% / {{ country_db.rural_population_pct|floatformat:1 }}%{% else %}—{% endif %}</dd></div>
+    <div><dt>Languages</dt><dd>{{ country_db.languages|default:"Not catalogued" }}</dd></div>
+    <div><dt>Currency</dt><dd>{{ country_db.currency|default:"Not catalogued" }}</dd></div>
+    <div><dt>Coordinates</dt><dd>{{ country_db.coordinates|default:"Not catalogued" }}</dd></div>
+    <div><dt>Government type</dt><dd>{{ country_db.government_type|default:"Not catalogued from one comparable source" }}</dd></div>
+    <div><dt>Latest data update</dt><dd>{{ country_latest_update|default:"No observation loaded" }}</dd></div>
+  </dl>
+  <p class="source-note">
+    <a href="https://data.worldbank.org/country/{{ country_db.iso3 }}">World Bank country data ↗</a>
+    {% if country_db.iso2 %} · <a href="https://www.who.int/countries/{{ country_db.iso2|lower }}/">WHO country profile ↗</a>{% endif %}
+    · <a href="{% url 'country_section' profile.name 'economy' %}">Full economic profile →</a>
+    · <a href="{% url 'country_section' profile.name 'indicators' %}">All indicators →</a>
+  </p>
+</section>
+{% endif %}
 
 <section class="wrap panel">
   <div class="panel-head">

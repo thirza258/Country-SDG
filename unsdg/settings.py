@@ -15,6 +15,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 import os
 import sys
+import tempfile
 
 load_dotenv()
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -67,6 +68,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "django.contrib.sitemaps",
     "information",
+    "intelligence",
 ]
 
 MIDDLEWARE = [
@@ -96,6 +98,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "intelligence.context_processors.platform",
             ],
         },
     },
@@ -107,14 +110,37 @@ WSGI_APPLICATION = "unsdg.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
-# The site itself reads no database -- every figure comes from the CSVs. This
-# is only here for Django's own admin, session and auth tables.
+# The normalised development catalogue lives in the database alongside
+# Django's admin, session and auth tables.  SQLite is the zero-dependency
+# default.  Set DATABASE_URL to use PostgreSQL in a larger deployment; install
+# ``psycopg[binary]`` in that environment.  The data migration seeds the
+# catalogue from the bundled snapshots on first migrate.
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": os.getenv("DJANGO_DB_PATH", str(BASE_DIR / "db.sqlite3")),
     }
 }
+
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+if DATABASE_URL:
+    from urllib.parse import unquote, urlparse
+
+    parsed = urlparse(DATABASE_URL)
+    engine = {
+        "postgres": "django.db.backends.postgresql",
+        "postgresql": "django.db.backends.postgresql",
+        "mysql": "django.db.backends.mysql",
+    }.get(parsed.scheme, "django.db.backends.postgresql")
+    DATABASES["default"] = {
+        "ENGINE": engine,
+        "NAME": unquote(parsed.path.lstrip("/")) or "sdg",
+        "USER": unquote(parsed.username or ""),
+        "PASSWORD": unquote(parsed.password or ""),
+        "HOST": parsed.hostname or "",
+        "PORT": str(parsed.port or ""),
+        "CONN_MAX_AGE": int(os.getenv("DJANGO_DB_CONN_MAX_AGE", "60")),
+    }
 
 
 # Password validation
@@ -164,6 +190,35 @@ if find_spec("whitenoise") and "test" not in sys.argv:
         },
     }
 
+def _writable_cache_dir() -> str:
+    """A directory the current user can actually write to.
+
+    The repository's ``var/`` directory is bind-mounted in containers and may
+    be owned by another user in local checkouts.  Falling back to a private
+    temp directory keeps development, tests and read-only containers working.
+    """
+    candidates = [
+        os.getenv("SDG_CACHE_DIR"),
+        str(BASE_DIR / "var" / "sdg-cache"),
+        str(Path(tempfile.gettempdir()) / "sdg-country-profiles-cache"),
+    ]
+    for candidate in candidates:
+        if not candidate:
+            continue
+        directory = Path(candidate)
+        try:
+            directory.mkdir(parents=True, exist_ok=True)
+            probe = directory / ".write-probe"
+            probe.write_text("", encoding="utf-8")
+            probe.unlink()
+            return str(directory)
+        except OSError:
+            continue
+    # Last resort: a fresh per-process directory.  The site still works, only
+    # the persistent last-known-good snapshot is lost between restarts.
+    return tempfile.mkdtemp(prefix="sdg-cache-")
+
+
 # Optional summaries/news use memory. Public source responses persist on disk
 # across workers and restarts, including the last successful response on failure.
 CACHES = {
@@ -173,7 +228,7 @@ CACHES = {
     },
     "live_data": {
         "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
-        "LOCATION": os.getenv("SDG_CACHE_DIR") or str(BASE_DIR / "var" / "sdg-cache"),
+        "LOCATION": _writable_cache_dir(),
         "TIMEOUT": None,
     },
 }

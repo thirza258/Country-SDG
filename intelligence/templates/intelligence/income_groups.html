@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load portal %}
+
+{% block title %}Income-group intelligence — Country-SDG{% endblock %}
+{% block description %}Compare SDG performance across World Bank income groups, with country lists, goal averages and indicator-level coverage.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="eyebrow">Income-group intelligence</p>
+  <h1>Income groups</h1>
+  <p class="lede">The World Bank income classification is a changing analytical grouping, recorded here with its effective year. It is not a measure of a country's SDG performance.</p>
+</section>
+
+<section class="wrap">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th scope="col">Income group</th><th class="num" scope="col">Countries</th><th class="num" scope="col">Mean SDG Index</th><th scope="col"></th></tr></thead>
+      <tbody>
+        {% for group in income_groups %}
+        <tr>
+          <th scope="row"><a href="{% url 'income_detail' group.slug %}">{{ group.name }}</a></th>
+          <td class="num">{{ group.count }}</td>
+          <td class="num">{{ group.mean|display_number }}</td>
+          <td><a href="{% url 'income_detail' group.slug %}">Open →</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4"><div class="empty-state">No income-group classification is loaded.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="source-note">Means are unweighted country averages from the 2023 report, not World Bank income-group aggregates. Classification changes over time; the year is recorded on each country row.</p>
+</section>
+
+<section class="wrap section panel">
+  <h2>Why group membership matters</h2>
+  <p>A country's income group is an analytical classification, not a development target. Comparing a country with its income-group peers can be useful, but the group is not a benchmark and membership is revised periodically. The SDSN report, the World Bank and the UN SDG framework each use different groupings; this platform keeps them distinguishable.</p>
+  <p><a href="{% url 'regions_index' %}">Regional intelligence →</a> · <a href="{% url 'methodology' %}">Methodology →</a></p>
+</section>
+{% endblock %}

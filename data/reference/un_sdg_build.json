@@ -1,0 +1,174 @@
+{
+  "generated_at": "2026-12-10T16:10:24.421246+00:00",
+  "source": "UN SDG API",
+  "diagnostics": [
+    {
+      "code": "1.1.1",
+      "series": "SI_POV_DAY1",
+      "records": 16683,
+      "canonical": 1905,
+      "countries": 150,
+      "observations": 1229
+    },
+    {
+      "code": "2.1.1",
+      "series": "SN_ITK_DEFC",
+      "records": 6666,
+      "canonical": 3333,
+      "countries": 155,
+      "observations": 2307
+    },
+    {
+      "code": "3.1.1",
+      "series": "SH_STA_MORT",
+      "records": 3525,
+      "canonical": 3525,
+      "countries": 166,
+      "observations": 2490
+    },
+    {
+      "code": "4.1.2",
+      "series": "SE_TOT_CPLR",
+      "records": 1151,
+      "canonical": 1151,
+      "countries": 145,
+      "observations": 794
+    },
+    {
+      "code": "5.5.1",
+      "series": "SG_GEN_PARL",
+      "records": 8397,
+      "canonical": 3932,
+      "countries": 166,
+      "observations": 2738
+    },
+    {
+      "code": "6.1.1",
+      "series": "SH_H2O_SAFE",
+      "records": 3067,
+      "canonical": 3067,
+      "countries": 122,
+      "observations": 1943
+    },
+    {
+      "code": "6.2.1",
+      "series": "SH_SAN_SAFE",
+      "records": 8699,
+      "canonical": 2915,
+      "countries": 127,
+      "observations": 2004
+    },
+    {
+      "code": "7.1.1",
+      "series": "EG_ACS_ELEC",
+      "records": 4016,
+      "canonical": 4016,
+      "countries": 166,
+      "observations": 2652
+    },
+    {
+      "code": "7.2.1",
+      "series": "EG_FEC_RNEW",
+      "records": 4736,
+      "canonical": 4736,
+      "countries": 166,
+      "observations": 2842
+    },
+    {
+      "code": "8.1.1",
+      "series": "NY_GDP_PCAP",
+      "records": 3962,
+      "canonical": 3962,
+      "countries": 166,
+      "observations": 2652
+    },
+    {
+      "code": "8.5.2",
+      "series": "SL_TLF_UEM",
+      "records": 7142,
+      "canonical": 2704,
+      "countries": 164,
+      "observations": 1800
+    },
+    {
+      "code": "8.6.1",
+      "series": "SL_TLF_NEET",
+      "records": 2876,
+      "canonical": 2188,
+      "countries": 153,
+      "observations": 1447
+    },
+    {
+      "code": "9.5.1",
+      "series": "GB_XPD_RSDV",
+      "records": 1684,
+      "canonical": 1684,
+      "countries": 136,
+      "observations": 1332
+    },
+    {
+      "code": "10.4.1",
+      "series": "SL_EMP_GTOTL",
+      "records": 2112,
+      "canonical": 2112,
+      "countries": 91,
+      "observations": 1456
+    },
+    {
+      "code": "11.6.2",
+      "series": "EN_ATM_PM25",
+      "records": 2951,
+      "canonical": 2951,
+      "countries": 165,
+      "observations": 2145
+    },
+    {
+      "code": "12.3.1",
+      "series": "AG_FOOD_WST_PC",
+      "records": 1194,
+      "canonical": 586,
+      "countries": 166,
+      "observations": 384
+    },
+    {
+      "code": "13.2.2",
+      "series": "EN_ATM_GHGT_WLU",
+      "records": 572,
+      "canonical": 286,
+      "countries": 93,
+      "observations": 268
+    },
+    {
+      "code": "14.5.1",
+      "series": "ER_MRN_MPA",
+      "records": 3587,
+      "canonical": 3587,
+      "countries": 120,
+      "observations": 2040
+    },
+    {
+      "code": "15.1.1",
+      "series": "AG_LND_FRST",
+      "records": 4932,
+      "canonical": 1644,
+      "countries": 166,
+      "observations": 996
+    },
+    {
+      "code": "16.1.1",
+      "series": "VC_IHR_PSRC",
+      "records": 4823,
+      "canonical": 2499,
+      "countries": 146,
+      "observations": 1719
+    },
+    {
+      "code": "17.8.1",
+      "series": "IT_USE_ii99",
+      "records": 3732,
+      "canonical": 3732,
+      "countries": 166,
+      "observations": 2597
+    }
+  ]
+}

@@ -9,6 +9,7 @@
       content="{% block description %}Sustainable Development Goal scores, rankings and 2000-2022 trends for 166 countries.{% endblock %}"
     />
     <link rel="stylesheet" href="{% static 'css/styles.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/portal.css' %}" />
     {% block styles %}{% endblock %}
     <link rel="icon" href="{% static 'assets/E-WEB-Goal-13.png' %}" />
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3592604467898331"
@@ -47,31 +48,47 @@
         <a class="brand" href="{% url 'home' %}">
           <span class="brand-mark" aria-hidden="true"></span>
           <span>
-            <strong>SDG Country Profiles</strong>
-            <small>Sustainable Development Goals, country by country</small>
+            <strong>Country-SDG</strong>
+            <small>Sustainable development intelligence</small>
           </span>
         </a>
 
         <nav class="site-nav" aria-label="Main">
-          <a href="{% url 'home' %}" {% if active == 'home' %}aria-current="page"{% endif %}>Overview</a>
-          <a href="{% url 'home' %}#goals" {% if active == 'goals' %}aria-current="page"{% endif %}>Goals</a>
-          <a href="{% url 'home' %}#countries">Countries</a>
-          <a href="{% url 'about' %}" {% if active == 'about' %}aria-current="page"{% endif %}>About the data</a>
+          <a href="{% url 'overview' %}" {% if active == 'overview' or active == 'home' %}aria-current="page"{% endif %}>Overview</a>
+          <a href="{% url 'countries_index' %}" {% if active == 'countries' %}aria-current="page"{% endif %}>Countries</a>
+          <a href="{% url 'goals_index' %}" {% if active == 'goals' %}aria-current="page"{% endif %}>Goals</a>
+          <a href="{% url 'indicators_index' %}" {% if active == 'indicators' %}aria-current="page"{% endif %}>Indicators</a>
+          <a href="{% url 'comparison' %}" {% if active == 'compare' %}aria-current="page"{% endif %}>Compare</a>
+          <a href="{% url 'regions_index' %}" {% if active == 'regions' %}aria-current="page"{% endif %}>Regions</a>
+          <a href="{% url 'explorer' %}" {% if active == 'explorer' %}aria-current="page"{% endif %}>Data</a>
+          <a href="{% url 'research_index' %}" {% if active == 'research' %}aria-current="page"{% endif %}>Research</a>
+          <details class="nav-more">
+            <summary{% if active in 'methodology quality sources downloads progress reports about' %} class="is-current"{% endif %}>More</summary>
+            <div class="nav-more-panel">
+              <a href="{% url 'methodology' %}">Methodology</a>
+              <a href="{% url 'progress_2030' %}">2030 tracker</a>
+              <a href="{% url 'data_quality' %}">Data quality</a>
+              <a href="{% url 'sources_page' %}">Source registry</a>
+              <a href="{% url 'report_builder' %}">Reports</a>
+              <a href="{% url 'downloads' %}">Downloads &amp; API</a>
+              <a href="{% url 'about' %}">About the data</a>
+            </div>
+          </details>
         </nav>
 
-        {% if active != 'home' %}<form class="country-search" action="{% url 'search' %}" method="get" role="search">
-          <label class="visually-hidden" for="country-input">Find a country</label>
+        <form class="country-search" action="{% url 'search' %}" method="get" role="search">
+          <label class="visually-hidden" for="country-input">Search countries, goals or indicators</label>
           <input
             id="country-input"
             name="q"
             list="entity-list"
             type="text"
             autocomplete="off"
-            placeholder="Search a country&hellip;"
+            placeholder="Search countries, goals, indicators&hellip;"
             required
           />
-          <button type="submit">View</button>
-        </form>{% endif %}
+          <button type="submit">Search</button>
+        </form>
       </div>
     </header>
 
@@ -91,7 +108,12 @@
             Each source keeps its own dates and methodology. Missing observations are shown as
             unavailable.
           </p>
-          <p><a href="{% url 'about' %}">How the numbers are derived &rarr;</a></p>
+          <p>
+            <a href="{% url 'methodology' %}">Methodology</a> &middot;
+            <a href="{% url 'data_quality' %}">Data quality</a> &middot;
+            <a href="{% url 'downloads' %}">Downloads &amp; API</a> &middot;
+            <a href="{% url 'about' %}">About the data</a>
+          </p>
         </div>
         <div>
           <h2>Data sources</h2>
@@ -205,7 +227,7 @@
           const href = link.getAttribute("href") || "";
 
           // Check if link navigates to a country profile or goal page
-          if ((href.includes("/country/") || href.includes("/goal/")) && !href.startsWith("#") && !link.target && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+          if ((href.includes("/country/") || href.includes("/goal/") || href.includes("/indicator/") || href.includes("/target/") || href.includes("/report")) && !href.startsWith("#") && !link.target && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
             showSkeleton();
           }
         });
@@ -224,6 +246,7 @@
       })();
     </script>
 
+    <script src="{% static 'js/portal.js' %}"></script>
     {% block scripts %}{% endblock %}
   </body>
 </html>

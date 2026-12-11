@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load portal %}
+
+{% block title %}Target {{ detail.target.code }} — SDG {{ detail.goal.number }} — Country-SDG{% endblock %}
+{% block description %}Official SDG target {{ detail.target.code }}: {{ detail.target.title }}. Indicators, definitions, units and observation coverage.{% endblock %}
+
+{% block content %}
+<section class="wrap page-head">
+  <p class="crumbs"><a href="{% url 'targets_index' %}">Targets &amp; indicators</a> <span>/</span> <a href="{% url 'goal' detail.goal.number %}">Goal {{ detail.goal.number }}</a> <span>/</span> Target {{ detail.target.code }}</p>
+  <span class="badge">{{ detail.target.target_type|default:"official target" }}</span>
+  <h1>Target {{ detail.target.code }}</h1>
+  <p class="lede">{{ detail.target.title }}</p>
+  <div class="page-head-meta">
+    <span>Goal {{ detail.goal.number }}: <a href="{% url 'goal' detail.goal.number %}">{{ detail.goal.title }}</a></span>
+    <span>{{ detail.indicators|length }} official indicator{{ detail.indicators|length|pluralize }}</span>
+    <span>{{ detail.with_data }} with loaded observations</span>
+  </div>
+</section>
+
+<section class="wrap section panel">
+  <div class="panel-head">
+    <h2>Official indicators</h2>
+    <p class="muted">Definitions, units and coverage are recorded per indicator. A missing observation is not zero.</p>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th scope="col">Code</th><th scope="col">Indicator</th><th scope="col">Unit</th><th scope="col">Custodian</th><th class="num" scope="col">Countries</th><th class="num" scope="col">Latest</th></tr></thead>
+      <tbody>
+        {% for row in detail.indicators %}
+        <tr>
+          <th scope="row" class="mono"><a href="{{ row.url }}">{{ row.indicator.code }}</a></th>
+          <td><a href="{{ row.url }}">{{ row.indicator.name }}</a>{% if row.indicator.definition and row.indicator.definition != row.indicator.name %}<br /><span class="muted small">{{ row.indicator.definition|truncatewords:20 }}</span>{% endif %}</td>
+          <td>{{ row.indicator.unit|default:"Not catalogued" }}</td>
+          <td>{{ row.indicator.custodian_agency|default:"See UN metadata" }}</td>
+          <td class="num">{{ row.coverage.countries }}</td>
+          <td class="num">{{ row.coverage.latest_year|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6"><div class="empty-state">No official indicator is mapped to this target yet.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="source-note">Source: UN SDG Global Database framework. Indicator observations in this platform retain their source, unit and estimation status.</p>
+</section>
+
+<section class="wrap panel">
+  <h2>Target text</h2>
+  <p>{{ detail.target.description|default:detail.target.title }}</p>
+  <p class="source-note"><a href="https://sdgs.un.org/goals/goal{{ detail.goal.number }}">Official goal page at sdgs.un.org ↗</a></p>
+  <p><a class="button secondary" href="{% url 'goal' detail.goal.number %}">Back to Goal {{ detail.goal.number }}</a></p>
+</section>
+{% endblock %}
